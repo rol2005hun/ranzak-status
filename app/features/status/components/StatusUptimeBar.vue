@@ -46,8 +46,8 @@ function label(day: DayBar): string {
     display: grid;
     grid-auto-columns: 1fr;
     grid-auto-flow: column;
-    gap: 2px;
-    height: 2rem;
+    gap: 1px;
+    height: 1.5rem;
     padding: 0;
     list-style: none;
 
@@ -60,7 +60,7 @@ function label(day: DayBar): string {
     min-width: 0;
     cursor: default;
     background: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
-    border-radius: 2px;
+    border-radius: 1.5px;
     transition: opacity var(--transition-fast);
 
     &--operational {
@@ -82,47 +82,19 @@ function label(day: DayBar): string {
 
   &__legend {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-2);
     align-items: center;
     justify-content: space-between;
-    margin-top: var(--space-2);
-    font-size: var(--text-xs);
+    margin-top: var(--space-1);
+    font-size: var(--text-2xs);
     color: var(--color-text-secondary);
-
-    &::before,
-    &::after {
-      order: 1;
-      flex: 1;
-      height: 1px;
-      content: '';
-      background: var(--color-border);
-    }
-
-    &::after {
-      order: 3;
-    }
-
-    span:first-child {
-      order: 0;
-    }
-
-    span:last-child {
-      order: 4;
-    }
+    white-space: nowrap;
   }
 
   &__summary {
-    order: 2;
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
+    font-weight: var(--font-weight-semibold);
+    color: var(--color-text-primary);
     font-variant-numeric: tabular-nums;
-  }
-}
-
-@media (max-width: 640px) {
-  .uptime__bars {
-    gap: 1px;
-    height: 1.75rem;
   }
 }
 </style>

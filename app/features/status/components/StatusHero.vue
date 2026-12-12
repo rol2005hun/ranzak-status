@@ -22,13 +22,22 @@ const latency = computed<string>(() => {
 
 <template>
   <section class="hero" :class="`hero--${props.overall}`" aria-live="polite">
-    <div class="hero__copy">
-      <span class="hero__state">
-        <span class="hero__dot" aria-hidden="true" />
-        {{ $t(`status.state.${props.overall}`) }}
-      </span>
-      <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
-      <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
+    <div class="hero__top">
+      <div class="hero__copy">
+        <span class="hero__state">
+          <span class="hero__dot" aria-hidden="true" />
+          {{ $t(`status.state.${props.overall}`) }}
+        </span>
+        <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
+        <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
+      </div>
+
+      <p v-if="props.generatedAt" class="hero__meta">
+        <span>
+          {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}
+        </span>
+        <time :datetime="props.generatedAt">{{ formatTime(props.generatedAt) }}</time>
+      </p>
     </div>
 
     <dl class="hero__stats">
@@ -49,11 +58,6 @@ const latency = computed<string>(() => {
         <dd>{{ $t('status.stats.every', { seconds: props.intervalSeconds }) }}</dd>
       </div>
     </dl>
-
-    <p v-if="props.generatedAt" class="hero__meta">
-      <span>{{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}</span>
-      <time :datetime="props.generatedAt">{{ formatTime(props.generatedAt) }}</time>
-    </p>
   </section>
 </template>
 
@@ -63,7 +67,7 @@ const latency = computed<string>(() => {
 
   display: flex;
   flex-direction: column;
-  gap: var(--space-8);
+  gap: var(--space-5);
 
   &--operational {
     --tone: var(--color-success);
@@ -77,10 +81,18 @@ const latency = computed<string>(() => {
     --tone: var(--color-danger);
   }
 
+  &__top {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-3) var(--space-6);
+    align-items: flex-end;
+    justify-content: space-between;
+  }
+
   &__copy {
     display: flex;
     flex-direction: column;
-    gap: var(--space-3);
+    gap: var(--space-2);
     align-items: flex-start;
   }
 
@@ -88,7 +100,7 @@ const latency = computed<string>(() => {
     display: inline-flex;
     gap: var(--space-2);
     align-items: center;
-    padding: var(--space-1) var(--space-3) var(--space-1) 0.625rem;
+    padding: 0.2rem var(--space-3) 0.2rem 0.625rem;
     font-size: var(--text-xs);
     font-weight: var(--font-weight-medium);
     color: var(--color-text-primary);
@@ -99,8 +111,8 @@ const latency = computed<string>(() => {
 
   &__dot {
     position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
+    width: 0.45rem;
+    height: 0.45rem;
     background: var(--tone);
     border-radius: var(--radius-full);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent);
@@ -116,17 +128,17 @@ const latency = computed<string>(() => {
   }
 
   &__title {
-    margin-top: var(--space-2);
+    margin-top: var(--space-1);
     font-family: var(--font-display);
-    font-size: clamp(1.875rem, 4.2vw, 2.75rem);
+    font-size: clamp(1.625rem, 3vw, 2.25rem);
     font-weight: var(--font-weight-semibold);
-    line-height: 1.1;
+    line-height: 1.12;
     letter-spacing: var(--tracking-tighter);
   }
 
   &__hint {
-    max-width: 36rem;
-    font-size: var(--text-base);
+    max-width: 38rem;
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
   }
 
@@ -142,8 +154,8 @@ const latency = computed<string>(() => {
   &__stat {
     display: flex;
     flex-direction: column;
-    gap: var(--space-1);
-    padding: var(--space-4) var(--space-5);
+    gap: 2px;
+    padding: var(--space-3) var(--space-5);
 
     & + & {
       border-left: 1px solid var(--color-border);
@@ -155,7 +167,7 @@ const latency = computed<string>(() => {
     }
 
     dd {
-      font-size: var(--text-xl);
+      font-size: var(--text-lg);
       font-weight: var(--font-weight-semibold);
       font-variant-numeric: tabular-nums;
       letter-spacing: var(--tracking-tight);
@@ -167,7 +179,6 @@ const latency = computed<string>(() => {
     display: flex;
     flex-wrap: wrap;
     gap: var(--space-2);
-    margin-top: calc(var(--space-6) * -1);
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
 
@@ -202,7 +213,7 @@ const latency = computed<string>(() => {
   }
 
   .hero__stat dd {
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
   }
 }
 

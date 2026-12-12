@@ -149,7 +149,7 @@ const route = useRoute();
 
   &__main {
     flex: 1;
-    padding-block: var(--space-12) var(--space-16);
+    padding-block: var(--space-8) var(--space-12);
   }
 
   &__footer {

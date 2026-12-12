@@ -7,7 +7,7 @@ interface Props {
 
 const props = defineProps<Props>();
 const { t } = useI18n();
-const { formatPercent, formatRelative, formatUptime, formatDate } = useStatusFormat();
+const { formatPercent, formatRelative, formatDate } = useStatusFormat();
 
 function ms(value: number | null): string {
   return value === null ? t('status.service.noLatency') : t('status.service.latency', { value });
@@ -46,7 +46,15 @@ const metrics = computed(() => [
         <AppIcon v-else :name="props.service.icon" size="1.05rem" />
       </span>
       <div class="service__identity">
-        <h3 class="service__name">{{ props.service.name }}</h3>
+        <div class="service__top-line">
+          <h3 class="service__name">{{ props.service.name }}</h3>
+          <span class="service__state">
+            <span class="service__dot" aria-hidden="true" />
+            <span class="service__state-label">
+              {{ $t(`status.state.${props.service.status}`) }}
+            </span>
+          </span>
+        </div>
         <a
           class="service__url"
           :href="props.service.url"
@@ -57,10 +65,6 @@ const metrics = computed(() => [
           <AppIcon name="ph:arrow-up-right" size="0.75rem" />
         </a>
       </div>
-      <span class="service__state">
-        <span class="service__dot" aria-hidden="true" />
-        {{ $t(`status.state.${props.service.status}`) }}
-      </span>
     </header>
 
     <p
@@ -70,20 +74,19 @@ const metrics = computed(() => [
       <span>{{ props.service.lastError }}</span>
     </p>
 
-    <StatusUptimeBar :days="props.service.days" :summary="formatUptime(props.service.uptime)" />
+    <StatusUptimeBar :days="props.service.days" :summary="formatPercent(props.service.uptime)" />
 
-    <div class="service__details">
-      <div class="service__chart">
-        <span class="service__label">{{ $t('status.metrics.lastHour') }}</span>
-        <StatusSparkline :series="props.service.latencySeries" />
-      </div>
-      <dl class="service__metrics">
-        <div v-for="metric in metrics" :key="metric.key" class="service__metric">
-          <dt class="service__label">{{ metric.label }}</dt>
-          <dd>{{ metric.value }}</dd>
-        </div>
-      </dl>
+    <div class="service__chart">
+      <span class="service__label">{{ $t('status.metrics.lastHour') }}</span>
+      <StatusSparkline :series="props.service.latencySeries" />
     </div>
+
+    <dl class="service__metrics">
+      <div v-for="metric in metrics" :key="metric.key" class="service__metric">
+        <dt class="service__label">{{ metric.label }}</dt>
+        <dd>{{ metric.value }}</dd>
+      </div>
+    </dl>
 
     <footer v-if="props.service.lastCheckedAt" class="service__foot">
       <span>
@@ -110,12 +113,18 @@ const metrics = computed(() => [
 
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
+  gap: var(--space-4);
   min-width: 0;
-  padding: var(--space-6);
+  height: 100%;
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--shadow-sm);
+  transition: border-color var(--transition-fast);
 
-  & + & {
-    border-top: 1px solid var(--color-border);
+  &:hover {
+    border-color: color-mix(in srgb, var(--tone) 38%, var(--color-border));
   }
 
   &--operational {
@@ -128,6 +137,7 @@ const metrics = computed(() => [
 
   &--outage {
     --tone: var(--color-danger);
+    border-color: color-mix(in srgb, var(--color-danger) 28%, var(--color-border));
   }
 
   &__head {
@@ -140,8 +150,8 @@ const metrics = computed(() => [
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.125rem;
+    height: 2.125rem;
     overflow: hidden;
     color: var(--color-text-primary);
     background: var(--color-surface-hover);
@@ -159,14 +169,26 @@ const metrics = computed(() => [
     display: flex;
     flex: 1;
     flex-direction: column;
+    gap: 2px;
+    min-width: 0;
+  }
+
+  &__top-line {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
     min-width: 0;
   }
 
   &__name {
-    font-size: var(--text-base);
+    overflow: hidden;
+    font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
     line-height: var(--leading-tight);
+    text-overflow: ellipsis;
     letter-spacing: -0.01em;
+    white-space: nowrap;
   }
 
   &__url {
@@ -175,7 +197,6 @@ const metrics = computed(() => [
     align-items: center;
     align-self: flex-start;
     max-width: 100%;
-    margin-top: 2px;
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
     text-decoration: none;
@@ -195,11 +216,18 @@ const metrics = computed(() => [
   &__state {
     display: inline-flex;
     flex-shrink: 0;
-    gap: var(--space-2);
+    gap: 0.375rem;
     align-items: center;
-    font-size: var(--text-sm);
+    max-width: 55%;
+    font-size: var(--text-xs);
     font-weight: var(--font-weight-medium);
     color: var(--tone);
+  }
+
+  &__state-label {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
   &--unknown &__state {
@@ -207,8 +235,9 @@ const metrics = computed(() => [
   }
 
   &__dot {
-    width: 0.5rem;
-    height: 0.5rem;
+    flex-shrink: 0;
+    width: 0.45rem;
+    height: 0.45rem;
     background: var(--tone);
     border-radius: var(--radius-full);
     box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
@@ -223,8 +252,7 @@ const metrics = computed(() => [
     display: flex;
     gap: var(--space-2);
     align-items: center;
-    padding: var(--space-2) var(--space-3);
-    margin-top: calc(var(--space-2) * -1);
+    padding: 0.375rem var(--space-2);
     font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--tone);
@@ -238,49 +266,42 @@ const metrics = computed(() => [
     }
   }
 
-  &__details {
-    display: grid;
-    grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-    gap: var(--space-6);
-    align-items: end;
-  }
-
   &__chart {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
 
     :deep(.sparkline) {
       width: 100%;
-      height: 2.75rem;
+      height: 2.25rem;
     }
   }
 
   &__label {
-    font-size: var(--text-xs);
+    font-size: var(--text-2xs);
     color: var(--color-text-secondary);
   }
 
   &__metrics {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: var(--space-3) var(--space-4);
+    gap: var(--space-2) var(--space-3);
   }
 
   &__metric dd {
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-semibold);
     font-variant-numeric: tabular-nums;
     white-space: nowrap;
   }
 
   &__foot {
     display: flex;
-    flex-wrap: wrap;
-    gap: var(--space-1) var(--space-4);
-    justify-content: space-between;
-    padding-top: var(--space-4);
-    font-size: var(--text-xs);
+    flex-direction: column;
+    gap: 2px;
+    padding-top: var(--space-3);
+    margin-top: auto;
+    font-size: var(--text-2xs);
     color: var(--color-text-secondary);
     border-top: 1px dashed var(--color-border);
   }
@@ -289,17 +310,6 @@ const metrics = computed(() => [
 @keyframes blink {
   50% {
     opacity: 0.4;
-  }
-}
-
-@media (max-width: 720px) {
-  .service {
-    padding: var(--space-5) var(--space-4);
-  }
-
-  .service__details {
-    grid-template-columns: 1fr;
-    gap: var(--space-5);
   }
 }
 

@@ -36,7 +36,7 @@ export default defineNuxtConfig({
   site: {
     url: 'https://status.ranzak.dev',
     name: 'ranzak.dev status',
-    description: 'Live status and incident history for ranzak.dev, Kord, Konnect and Kube.'
+    description: 'Live status and incident history for all ranzak.dev services.'
   },
 
   seo: {
@@ -115,7 +115,14 @@ export default defineNuxtConfig({
         'ph:trash',
         'ph:paper-plane-tilt',
         'ph:pencil-simple',
-        'ph:x'
+        'ph:x',
+        'ph:stack',
+        'ph:heartbeat',
+        'ph:app-window',
+        'ph:number-circle-two',
+        'ph:number-circle-one',
+        'ph:chart-line-up',
+        'ph:wallet'
       ]
     }
   },

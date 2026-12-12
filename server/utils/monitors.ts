@@ -28,6 +28,55 @@ export const MONITORS: MonitorConfig[] = [
     url: 'https://kube.ranzak.dev',
     description: 'kube.ranzak.dev',
     icon: '/ranzaKube.ico'
+  },
+  {
+    id: 'nuxt-boilerplate',
+    name: 'Nuxt Boilerplate',
+    url: 'https://nuxt-boilerplate.ranzak.dev',
+    description: 'nuxt-boilerplate.ranzak.dev',
+    icon: 'ph:stack'
+  },
+  {
+    id: 'sanovise',
+    name: 'Sanovise',
+    url: 'https://sanovise.ranzak.dev',
+    description: 'sanovise.ranzak.dev',
+    icon: '/sanovise.png'
+  },
+  {
+    id: 'sanovise-app',
+    name: 'Sanovise App',
+    url: 'https://app.sanovise.ranzak.dev',
+    description: 'app.sanovise.ranzak.dev',
+    icon: '/sanovise.png'
+  },
+  {
+    id: 'v2',
+    name: 'ranzak.dev v2',
+    url: 'https://v2.ranzak.dev',
+    description: 'v2.ranzak.dev',
+    icon: '/ranzak.JPG'
+  },
+  {
+    id: 'v1',
+    name: 'ranzak.dev v1',
+    url: 'https://v1.ranzak.dev',
+    description: 'v1.ranzak.dev',
+    icon: '/ranzak.JPG'
+  },
+  {
+    id: 'dreamlytics',
+    name: 'Dreamlytics',
+    url: 'https://dreamlytics.ranzak.dev',
+    description: 'dreamlytics.ranzak.dev',
+    icon: '/dreamlytics.svg'
+  },
+  {
+    id: 'monetraq',
+    name: 'Monetraq',
+    url: 'https://monetraq.ranzak.dev',
+    description: 'monetraq.ranzak.dev',
+    icon: '/monetraq.svg'
   }
 ];
 

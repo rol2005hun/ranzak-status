@@ -6,9 +6,9 @@
         <span class="skeleton-row__title skeleton-shimmer" />
         <span class="skeleton-row__subtitle skeleton-shimmer" />
       </div>
-      <span class="skeleton-row__state skeleton-shimmer" />
     </div>
     <span class="skeleton-row__bars skeleton-shimmer" />
+    <span class="skeleton-row__chart skeleton-shimmer" />
     <span class="skeleton-row__meta skeleton-shimmer" />
   </article>
 </template>
@@ -17,12 +17,11 @@
 .skeleton-row {
   display: flex;
   flex-direction: column;
-  gap: var(--space-5);
-  padding: var(--space-6);
-
-  & + & {
-    border-top: 1px solid var(--color-border);
-  }
+  gap: var(--space-4);
+  padding: var(--space-4);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-lg);
 
   &__head {
     display: flex;
@@ -38,36 +37,35 @@
   }
 
   &__icon {
-    width: 2.25rem;
-    height: 2.25rem;
+    width: 2.125rem;
+    height: 2.125rem;
     border-radius: var(--radius-md);
   }
 
   &__title {
-    width: 7rem;
+    width: 65%;
     height: 0.875rem;
     border-radius: var(--radius-sm);
   }
 
   &__subtitle {
-    width: 9rem;
+    width: 50%;
     height: 0.625rem;
     border-radius: var(--radius-sm);
   }
 
-  &__state {
-    width: 5rem;
-    height: 0.875rem;
-    border-radius: var(--radius-full);
+  &__bars {
+    height: 1.5rem;
+    border-radius: var(--radius-sm);
   }
 
-  &__bars {
-    height: 2rem;
+  &__chart {
+    height: 2.25rem;
     border-radius: var(--radius-sm);
   }
 
   &__meta {
-    width: 55%;
+    width: 60%;
     height: 0.75rem;
     border-radius: var(--radius-sm);
   }

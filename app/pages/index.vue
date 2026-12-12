@@ -31,7 +31,7 @@ useHead({ title: t('status.pageTitle') });
         <h2 class="page__heading">{{ $t('status.servicesTitle') }}</h2>
         <span v-if="services.length > 0" class="page__count">{{ services.length }}</span>
       </header>
-      <div class="page__panel">
+      <div class="page__services">
         <template v-if="services.length > 0">
           <StatusServiceCard v-for="service in services" :key="service.id" :service="service" />
         </template>
@@ -49,12 +49,12 @@ useHead({ title: t('status.pageTitle') });
 .page {
   display: flex;
   flex-direction: column;
-  gap: var(--space-12);
+  gap: var(--space-8);
 
   &__section {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-3);
   }
 
   &__head {
@@ -81,18 +81,26 @@ useHead({ title: t('status.pageTitle') });
     border-radius: var(--radius-full);
   }
 
-  &__panel {
-    overflow: hidden;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    box-shadow: var(--shadow-sm);
+  &__services {
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: var(--space-4);
   }
 }
 
-@media (max-width: 640px) {
+@media (max-width: 1179px) {
+  .page__services {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 639px) {
   .page {
-    gap: var(--space-10);
+    gap: var(--space-8);
+  }
+
+  .page__services {
+    grid-template-columns: 1fr;
   }
 }
 </style>
