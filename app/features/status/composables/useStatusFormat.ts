@@ -1,10 +1,32 @@
 export function useStatusFormat() {
   const { t, locale } = useI18n();
+  const now = ref<number>(Date.now());
+  let timer: ReturnType<typeof setInterval> | null = null;
+
+  onMounted(() => {
+    now.value = Date.now();
+    timer = setInterval(() => {
+      now.value = Date.now();
+    }, 1000);
+  });
+
+  onUnmounted(() => {
+    if (timer !== null) {
+      clearInterval(timer);
+      timer = null;
+    }
+  });
 
   function formatDateTime(iso: string): string {
     return new Intl.DateTimeFormat(locale.value, {
       dateStyle: 'medium',
       timeStyle: 'short'
+    }).format(new Date(iso));
+  }
+
+  function formatTime(iso: string): string {
+    return new Intl.DateTimeFormat(locale.value, {
+      timeStyle: 'medium'
     }).format(new Date(iso));
   }
 
@@ -25,9 +47,10 @@ export function useStatusFormat() {
   }
 
   function formatRelative(iso: string): string {
-    const diffSeconds = Math.round((new Date(iso).getTime() - Date.now()) / 1000);
-    if (Math.abs(diffSeconds) < 45) return t('status.time.justNow');
+    const diffSeconds = Math.round((new Date(iso).getTime() - now.value) / 1000);
+    if (Math.abs(diffSeconds) < 5) return t('status.time.justNow');
     const formatter = new Intl.RelativeTimeFormat(locale.value, { numeric: 'auto' });
+    if (Math.abs(diffSeconds) < 60) return formatter.format(diffSeconds, 'second');
     const minutes = Math.round(diffSeconds / 60);
     if (Math.abs(minutes) < 60) return formatter.format(minutes, 'minute');
     const hours = Math.round(minutes / 60);
@@ -49,6 +72,7 @@ export function useStatusFormat() {
   return {
     formatDateTime,
     formatDate,
+    formatTime,
     formatDuration,
     formatRelative,
     formatUptime,

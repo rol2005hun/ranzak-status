@@ -48,7 +48,6 @@ onClickOutside(root, () => {
         class="language-picker__popup"
         role="listbox"
         :aria-label="$t('core.layout.selectLanguage')">
-        <div class="language-picker__header">{{ $t('core.layout.language') }}</div>
         <div class="language-picker__options">
           <button
             v-for="item in locales"
@@ -145,15 +144,6 @@ onClickOutside(root, () => {
     background-color: var(--color-surface);
     box-shadow: var(--shadow-xl);
     z-index: var(--z-dropdown);
-  }
-
-  &__header {
-    padding: var(--space-1) var(--space-2) var(--space-2);
-    color: var(--color-text-secondary);
-    font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
   }
 
   &__options {

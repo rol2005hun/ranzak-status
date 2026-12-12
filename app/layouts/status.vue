@@ -7,7 +7,7 @@ const route = useRoute();
     <header class="shell__header">
       <nav class="shell__nav">
         <NuxtLink to="/" class="shell__brand">
-          <span class="shell__mark"><AppIcon name="ph:pulse-bold" size="1.1rem" /></span>
+          <img src="/logo.png" :alt="$t('status.brand')" class="shell__logo" />
           <span>{{ $t('status.brand') }}</span>
         </NuxtLink>
         <div class="shell__links">
@@ -49,10 +49,12 @@ const route = useRoute();
   background: var(--color-bg);
 
   &__header {
-    position: relative;
+    position: sticky;
+    top: 0;
     z-index: var(--z-sticky);
     border-bottom: 1px solid var(--color-border);
-    background: var(--color-surface);
+    background: color-mix(in srgb, var(--color-surface) 75%, transparent);
+    backdrop-filter: blur(14px) saturate(160%);
   }
 
   &__nav,
@@ -85,15 +87,13 @@ const route = useRoute();
     letter-spacing: -0.02em;
   }
 
-  &__mark {
-    display: grid;
-    place-items: center;
-    width: 1.85rem;
-    height: 1.85rem;
-    color: var(--color-primary);
-    background: color-mix(in srgb, var(--color-primary) 14%, transparent);
-    border: 1px solid color-mix(in srgb, var(--color-primary) 30%, transparent);
-    border-radius: var(--radius-md);
+  &__logo {
+    flex-shrink: 0;
+    width: 2.25rem;
+    height: 2.25rem;
+    object-fit: contain;
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 18px -4px var(--color-primary);
   }
 
   &__links {

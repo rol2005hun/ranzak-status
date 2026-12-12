@@ -9,7 +9,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const { formatRelative, formatPercent } = useStatusFormat();
+const { formatRelative, formatTime, formatPercent } = useStatusFormat();
 
 const ICONS: Record<ServiceStatus, string> = {
   operational: 'ph:check-bold',
@@ -36,7 +36,8 @@ const ICONS: Record<ServiceStatus, string> = {
       </div>
 
       <p v-if="props.generatedAt" class="hero__meta">
-        {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}
+        {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }} ·
+        {{ formatTime(props.generatedAt) }}
       </p>
     </div>
 

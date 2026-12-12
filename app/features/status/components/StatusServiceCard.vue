@@ -122,9 +122,15 @@ const metrics = computed(() => [
   border: 1px solid var(--color-border);
   border-top: 3px solid var(--tone);
   border-radius: var(--radius-lg);
-  transition: border-color var(--transition-fast);
+  box-shadow: var(--shadow-sm);
+  transition:
+    border-color var(--transition-fast),
+    transform var(--transition-base),
+    box-shadow var(--transition-base);
 
   &:hover {
+    transform: translateY(-3px);
+    box-shadow: var(--shadow-lg);
     border-color: color-mix(in srgb, var(--tone) 55%, var(--color-border));
     border-top-color: var(--tone);
   }
