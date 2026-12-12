@@ -5,7 +5,7 @@ import {
   RESOLVED_INCIDENT_DAYS,
   FAILURES_BEFORE_INCIDENT
 } from '~~/server/utils/monitors';
-import { readIncidents, readMaintenances, readRecord } from '~~/server/utils/statusStore';
+import { readIncidents, readMaintenances, readRecords } from '~~/server/utils/statusStore';
 
 import type {
   DailyStat,
@@ -120,14 +120,37 @@ function buildService(
   };
 }
 
+const PAYLOAD_CACHE_TTL_MS = 10_000;
+
+let cachedPayload: { value: StatusPayload; expiresAt: number } | null = null;
+
+export function invalidateStatusCache(): void {
+  cachedPayload = null;
+}
+
 export async function buildStatusPayload(): Promise<StatusPayload> {
-  const [incidents, maintenances] = await Promise.all([readIncidents(), readMaintenances()]);
   const now = Date.now();
+  if (cachedPayload && cachedPayload.expiresAt > now) {
+    return cachedPayload.value;
+  }
+
+  const monitorIds = MONITORS.map((monitor) => monitor.id);
+  const [incidents, maintenances, records] = await Promise.all([
+    readIncidents(),
+    readMaintenances(),
+    readRecords(monitorIds)
+  ]);
   const cutoff = now - RESOLVED_INCIDENT_DAYS * 86_400_000;
   const maintenanceCutoff = now - 30 * 86_400_000;
 
-  const services = await Promise.all(
-    MONITORS.map(async (monitor) => buildService(monitor, await readRecord(monitor.id), incidents))
+  const empty: MonitorRecord = {
+    recent: [],
+    daily: {},
+    consecutiveFailures: 0,
+    firstFailureAt: null
+  };
+  const services = MONITORS.map((monitor) =>
+    buildService(monitor, records[monitor.id] ?? empty, incidents)
   );
 
   const visibleIncidents = incidents
@@ -148,7 +171,7 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
   const withUptime = services.filter((service) => service.uptime !== null);
   const withLatency = services.filter((service) => service.avgLatencyMs !== null);
 
-  return {
+  const payload: StatusPayload = {
     overall,
     generatedAt: new Date().toISOString(),
     services,
@@ -172,4 +195,6 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
       checkedServices: services.filter((service) => service.lastCheckedAt !== null).length
     }
   };
+  cachedPayload = { value: payload, expiresAt: now + PAYLOAD_CACHE_TTL_MS };
+  return payload;
 }

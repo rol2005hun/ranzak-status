@@ -6,7 +6,7 @@ export const MONITORS: MonitorConfig[] = [
     name: 'ranzak.dev',
     url: 'https://ranzak.dev',
     description: 'ranzak.dev',
-    icon: '/ranzak.JPG',
+    icon: '/ranzak.webp',
     group: 'core'
   },
   {
@@ -38,7 +38,7 @@ export const MONITORS: MonitorConfig[] = [
     name: 'Sanovise',
     url: 'https://sanovise.ranzak.dev',
     description: 'sanovise.ranzak.dev',
-    icon: '/sanovise.png',
+    icon: '/sanovise.webp',
     group: 'apps'
   },
   {
@@ -46,7 +46,7 @@ export const MONITORS: MonitorConfig[] = [
     name: 'Sanovise App',
     url: 'https://app.sanovise.ranzak.dev',
     description: 'app.sanovise.ranzak.dev',
-    icon: '/sanovise.png',
+    icon: '/sanovise.webp',
     group: 'apps'
   },
   {
@@ -78,7 +78,7 @@ export const MONITORS: MonitorConfig[] = [
     name: 'ranzak.dev v2',
     url: 'https://v2.ranzak.dev',
     description: 'v2.ranzak.dev',
-    icon: '/ranzak.JPG',
+    icon: '/ranzak.webp',
     group: 'archive'
   },
   {
@@ -86,7 +86,7 @@ export const MONITORS: MonitorConfig[] = [
     name: 'ranzak.dev v1',
     url: 'https://v1.ranzak.dev',
     description: 'v1.ranzak.dev',
-    icon: '/ranzak.JPG',
+    icon: '/ranzak.webp',
     group: 'archive'
   }
 ];

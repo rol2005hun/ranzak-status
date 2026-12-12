@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { notifyIncidentOpened, notifyIncidentUpdate } from '~~/server/utils/discord';
+import { invalidateStatusCache } from '~~/server/utils/statusPayload';
 import {
   FAILURES_BEFORE_INCIDENT,
   HISTORY_DAYS,
@@ -46,6 +47,28 @@ export async function readRecord(serviceId: string): Promise<MonitorRecord> {
   return stored ?? emptyRecord();
 }
 
+export async function readRecords(serviceIds: string[]): Promise<Record<string, MonitorRecord>> {
+  const result: Record<string, MonitorRecord> = {};
+  const db = await getMongoDb();
+  if (db) {
+    const docs = await db
+      .collection<{ _id: string; record: MonitorRecord }>(RECORDS_COLLECTION)
+      .find({ _id: { $in: serviceIds } })
+      .toArray();
+    for (const id of serviceIds) {
+      result[id] = docs.find((doc) => doc._id === id)?.record ?? emptyRecord();
+    }
+    return result;
+  }
+  await Promise.all(
+    serviceIds.map(async (id) => {
+      result[id] =
+        (await storage().getItem<MonitorRecord>(`${RECORD_PREFIX}${id}`)) ?? emptyRecord();
+    })
+  );
+  return result;
+}
+
 async function writeRecord(serviceId: string, record: MonitorRecord): Promise<void> {
   const db = await getMongoDb();
   if (db) {
@@ -75,9 +98,11 @@ export async function writeIncidents(incidents: Incident[]): Promise<void> {
     await db
       .collection<{ _id: string; items: Incident[] }>(INCIDENTS_COLLECTION)
       .updateOne({ _id: 'all' }, { $set: { items: incidents } }, { upsert: true });
+    invalidateStatusCache();
     return;
   }
   await storage().setItem(INCIDENTS_KEY, incidents);
+  invalidateStatusCache();
 }
 
 export async function readMaintenances(): Promise<Maintenance[]> {
@@ -98,9 +123,11 @@ export async function writeMaintenances(maintenances: Maintenance[]): Promise<vo
     await db
       .collection<{ _id: string; items: Maintenance[] }>(MAINTENANCES_COLLECTION)
       .updateOne({ _id: 'all' }, { $set: { items: maintenances } }, { upsert: true });
+    invalidateStatusCache();
     return;
   }
   await storage().setItem(MAINTENANCES_KEY, maintenances);
+  invalidateStatusCache();
 }
 
 function dayKey(iso: string): string {

@@ -64,7 +64,10 @@ export default defineNuxtConfig({
   },
 
   routeRules: {
-    '/**': { robots: false }
+    '/**': { robots: false },
+    '/*.webp': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/*.svg': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } },
+    '/*.ico': { headers: { 'cache-control': 'public, max-age=31536000, immutable' } }
   },
 
   colorMode: {

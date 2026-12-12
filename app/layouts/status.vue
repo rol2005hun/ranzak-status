@@ -3,7 +3,7 @@
     <header class="shell__header">
       <nav class="shell__nav">
         <NuxtLink to="/" class="shell__brand">
-          <img src="/logo.png" alt="" class="shell__logo" />
+          <img src="/logo.webp" alt="" class="shell__logo" />
           <span>{{ $t('status.brand') }}</span>
         </NuxtLink>
         <div class="shell__actions">
