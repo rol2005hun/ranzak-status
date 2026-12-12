@@ -1,7 +1,3 @@
-<script setup lang="ts">
-const route = useRoute();
-</script>
-
 <template>
   <div class="shell">
     <header class="shell__header">
@@ -11,21 +7,6 @@ const route = useRoute();
           <span>{{ $t('status.brand') }}</span>
         </NuxtLink>
         <div class="shell__actions">
-          <div class="shell__links">
-            <NuxtLink
-              to="/"
-              class="shell__link"
-              :class="{ 'shell__link--active': route.path === '/' }">
-              {{ $t('status.nav.status') }}
-            </NuxtLink>
-            <NuxtLink
-              to="/admin"
-              class="shell__link"
-              :class="{ 'shell__link--active': route.path === '/admin' }">
-              {{ $t('status.nav.admin') }}
-            </NuxtLink>
-          </div>
-          <span class="shell__divider" aria-hidden="true" />
           <StatusThemePicker />
           <AppLanguagePicker />
         </div>
@@ -109,42 +90,8 @@ const route = useRoute();
   &__actions {
     display: flex;
     flex-shrink: 0;
-    gap: var(--space-2);
-    align-items: center;
-  }
-
-  &__links {
-    display: flex;
     gap: var(--space-1);
     align-items: center;
-  }
-
-  &__link {
-    padding: 0.375rem var(--space-3);
-    font-size: var(--text-sm);
-    font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
-    text-decoration: none;
-    border-radius: var(--radius-md);
-    transition:
-      color var(--transition-fast),
-      background var(--transition-fast);
-
-    &:hover {
-      color: var(--color-text-primary);
-    }
-
-    &--active {
-      color: var(--color-text-primary);
-      background: var(--color-surface-hover);
-    }
-  }
-
-  &__divider {
-    width: 1px;
-    height: 1.25rem;
-    margin-inline: var(--space-1);
-    background: var(--color-border);
   }
 
   &__main {
@@ -207,8 +154,7 @@ const route = useRoute();
     padding-inline: var(--space-4);
   }
 
-  .shell__brand span,
-  .shell__divider {
+  .shell__brand span {
     display: none;
   }
 

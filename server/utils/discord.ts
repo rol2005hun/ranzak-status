@@ -1,0 +1,120 @@
+import { MONITORS } from '~~/server/utils/monitors';
+
+import type { Incident, Maintenance } from '~~/app/features/status/types/status.types';
+
+interface DiscordEmbedField {
+  name: string;
+  value: string;
+  inline?: boolean;
+}
+
+interface DiscordEmbed {
+  title: string;
+  description: string;
+  color: number;
+  url?: string;
+  timestamp: string;
+  fields?: DiscordEmbedField[];
+  footer: { text: string };
+}
+
+const COLOR_OUTAGE = 0xf26d6d;
+const COLOR_DEGRADED = 0xf5b544;
+const COLOR_RESOLVED = 0x3dd68c;
+const COLOR_MAINTENANCE = 0x6366f1;
+
+const PHASE_LABELS: Record<string, string> = {
+  investigating: 'Investigating',
+  identified: 'Identified',
+  monitoring: 'Monitoring',
+  resolved: 'Resolved'
+};
+
+function serviceLabel(serviceId: string): string {
+  const monitor = MONITORS.find((item) => item.id === serviceId);
+  return monitor ? `${monitor.name} (${monitor.description})` : serviceId;
+}
+
+function statusPageUrl(): string | undefined {
+  return 'https://status.ranzak.dev';
+}
+
+async function sendEmbed(embed: DiscordEmbed): Promise<void> {
+  const { discordWebhookUrl } = useRuntimeConfig();
+  if (!discordWebhookUrl) return;
+  try {
+    await fetch(discordWebhookUrl, {
+      method: 'POST',
+      headers: { 'content-type': 'application/json' },
+      signal: AbortSignal.timeout(5_000),
+      body: JSON.stringify({
+        username: 'ranzak.dev status',
+        embeds: [embed]
+      })
+    });
+  } catch (error: unknown) {
+    console.error('Discord webhook delivery failed:', error);
+  }
+}
+
+export function notifyIncidentOpened(incident: Incident): Promise<void> {
+  const firstUpdate = incident.updates[0];
+  return sendEmbed({
+    title: incident.title,
+    description: firstUpdate?.message ?? '',
+    color: incident.severity === 'outage' ? COLOR_OUTAGE : COLOR_DEGRADED,
+    url: statusPageUrl(),
+    timestamp: incident.startedAt,
+    fields: [
+      { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
+      {
+        name: 'Severity',
+        value: incident.severity === 'outage' ? 'Outage' : 'Degraded',
+        inline: true
+      },
+      { name: 'Source', value: incident.automatic ? 'Automatic' : 'Manual', inline: true }
+    ],
+    footer: { text: 'ranzak.dev status' }
+  });
+}
+
+export function notifyIncidentUpdate(
+  incident: Incident,
+  message: string,
+  phase: string
+): Promise<void> {
+  const isResolved = phase === 'resolved';
+  return sendEmbed({
+    title: isResolved ? `Resolved: ${incident.title}` : `Update: ${incident.title}`,
+    description: message,
+    color: isResolved
+      ? COLOR_RESOLVED
+      : incident.severity === 'outage'
+        ? COLOR_OUTAGE
+        : COLOR_DEGRADED,
+    url: statusPageUrl(),
+    timestamp: new Date().toISOString(),
+    fields: [
+      { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
+      { name: 'Phase', value: PHASE_LABELS[phase] ?? phase, inline: true }
+    ],
+    footer: { text: 'ranzak.dev status' }
+  });
+}
+
+export function notifyMaintenanceScheduled(maintenance: Maintenance): Promise<void> {
+  const startUnix = Math.floor(new Date(maintenance.startedAt).getTime() / 1000);
+  const endUnix = Math.floor(new Date(maintenance.endsAt).getTime() / 1000);
+  return sendEmbed({
+    title: `Scheduled maintenance: ${maintenance.title}`,
+    description: maintenance.message,
+    color: COLOR_MAINTENANCE,
+    url: statusPageUrl(),
+    timestamp: maintenance.createdAt,
+    fields: [
+      { name: 'Service', value: serviceLabel(maintenance.serviceId), inline: true },
+      { name: 'Window', value: `<t:${startUnix}:f> – <t:${endUnix}:t>`, inline: false }
+    ],
+    footer: { text: 'ranzak.dev status' }
+  });
+}

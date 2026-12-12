@@ -141,5 +141,27 @@
     "sunset": "Atardecer",
     "midnight": "Medianoche",
     "nord": "Nord"
+  },
+  "filter": {
+    "label": "Filtrar servicios",
+    "all": "Todos",
+    "searchPlaceholder": "Buscar servicios…",
+    "clear": "Limpiar",
+    "noResults": "Ningún servicio coincide con el filtro."
+  },
+  "maintenance": {
+    "title": "Scheduled maintenance",
+    "schedule": "Schedule maintenance",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "messagePlaceholder": "What is being updated, and will there be any interruption?",
+    "publish": "Publish maintenance",
+    "created": "Maintenance scheduled.",
+    "deleted": "Maintenance deleted.",
+    "confirmDelete": "Delete this scheduled maintenance?",
+    "state": {
+      "scheduled": "Scheduled",
+      "inProgress": "In progress"
+    }
   }
 }

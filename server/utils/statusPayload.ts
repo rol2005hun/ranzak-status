@@ -5,7 +5,7 @@ import {
   RESOLVED_INCIDENT_DAYS,
   FAILURES_BEFORE_INCIDENT
 } from '~~/server/utils/monitors';
-import { readIncidents, readRecord } from '~~/server/utils/statusStore';
+import { readIncidents, readMaintenances, readRecord } from '~~/server/utils/statusStore';
 
 import type {
   DailyStat,
@@ -120,8 +120,10 @@ function buildService(
 }
 
 export async function buildStatusPayload(): Promise<StatusPayload> {
-  const incidents = await readIncidents();
-  const cutoff = Date.now() - RESOLVED_INCIDENT_DAYS * 86_400_000;
+  const [incidents, maintenances] = await Promise.all([readIncidents(), readMaintenances()]);
+  const now = Date.now();
+  const cutoff = now - RESOLVED_INCIDENT_DAYS * 86_400_000;
+  const maintenanceCutoff = now - 30 * 86_400_000;
 
   const services = await Promise.all(
     MONITORS.map(async (monitor) => buildService(monitor, await readRecord(monitor.id), incidents))
@@ -132,6 +134,10 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
       (incident) => incident.resolvedAt === null || new Date(incident.startedAt).getTime() >= cutoff
     )
     .sort((a, b) => b.startedAt.localeCompare(a.startedAt));
+
+  const visibleMaintenances = maintenances
+    .filter((item) => new Date(item.endsAt).getTime() >= maintenanceCutoff)
+    .sort((a, b) => a.startedAt.localeCompare(b.startedAt));
 
   const overall = services.reduce<ServiceStatus>(
     (acc, service) => (service.status === 'unknown' ? acc : worst(acc, service.status)),
@@ -146,6 +152,7 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
     generatedAt: new Date().toISOString(),
     services,
     incidents: visibleIncidents,
+    maintenances: visibleMaintenances,
     checkIntervalSeconds: CHECK_INTERVAL_MS / 1000,
     stats: {
       uptime:

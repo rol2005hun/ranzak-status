@@ -2,7 +2,7 @@
 definePageMeta({ layout: 'status' });
 
 const { t } = useI18n();
-const { ready, services, activeIncidents, pastIncidents, refresh } = useStatus();
+const { ready, services, activeIncidents, pastIncidents, maintenances, refresh } = useStatus();
 
 await ready;
 
@@ -18,7 +18,11 @@ useHead({ title: t('status.admin.title'), meta: [{ name: 'robots', content: 'noi
       <p class="page-head__subtitle">{{ $t('status.admin.subtitle') }}</p>
     </header>
 
-    <StatusAdminPanel :services="services" :incidents="allIncidents" @changed="refresh" />
+    <StatusAdminPanel
+      :services="services"
+      :incidents="allIncidents"
+      :maintenances="maintenances"
+      @changed="refresh" />
   </div>
 </template>
 

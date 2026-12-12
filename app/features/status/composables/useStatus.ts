@@ -36,6 +36,7 @@ export function useStatus() {
     checkIntervalSeconds: computed(() => store.checkIntervalSeconds),
     activeIncidents: computed(() => store.activeIncidents),
     pastIncidents: computed(() => store.pastIncidents),
+    maintenances: computed(() => store.maintenances),
     isLoaded: computed(() => store.isLoaded),
     isRefreshing: computed(() => asyncData.status.value === 'pending'),
     refresh: asyncData.refresh

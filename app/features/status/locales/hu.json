@@ -141,5 +141,27 @@
     "sunset": "Naplemente",
     "midnight": "Éjfél",
     "nord": "Nord"
+  },
+  "filter": {
+    "label": "Szolgáltatások szűrése",
+    "all": "Összes",
+    "searchPlaceholder": "Szolgáltatás keresése…",
+    "clear": "Törlés",
+    "noResults": "Nincs a szűrésnek megfelelő szolgáltatás."
+  },
+  "maintenance": {
+    "title": "Tervezett karbantartások",
+    "schedule": "Karbantartás kiírása",
+    "startsAt": "Kezdete",
+    "endsAt": "Vége",
+    "messagePlaceholder": "Mi történik, és várható-e kiesés?",
+    "publish": "Karbantartás közzététele",
+    "created": "A karbantartás kiírva.",
+    "deleted": "A karbantartás törölve.",
+    "confirmDelete": "Véglegesen törli ezt a karbantartást?",
+    "state": {
+      "scheduled": "Tervezett",
+      "inProgress": "Folyamatban"
+    }
   }
 }

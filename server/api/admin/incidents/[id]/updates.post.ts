@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { assertAdmin } from '~~/server/utils/adminAuth';
 import { addUpdateSchema } from '~~/server/utils/adminSchemas';
+import { notifyIncidentUpdate } from '~~/server/utils/discord';
 import { readIncidents, writeIncidents } from '~~/server/utils/statusStore';
 
 export default defineEventHandler(async (event) => {
@@ -25,5 +26,6 @@ export default defineEventHandler(async (event) => {
   });
   incident.resolvedAt = parsed.data.phase === 'resolved' ? now : null;
   await writeIncidents(incidents);
+  await notifyIncidentUpdate(incident, parsed.data.message, parsed.data.phase);
   return incident;
 });

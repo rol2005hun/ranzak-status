@@ -4,12 +4,14 @@ import type {
   IncidentPhase,
   IncidentSeverity,
   IncidentUpdate,
+  Maintenance,
   ServiceSummary
 } from '../types/status.types';
 
 interface Props {
   services: ServiceSummary[];
   incidents: Incident[];
+  maintenances: Maintenance[];
 }
 
 const props = defineProps<Props>();
@@ -29,6 +31,20 @@ const draft = reactive({
   severity: 'outage' as IncidentSeverity,
   title: '',
   message: ''
+});
+
+function localDateTimeOffset(hoursFromNow: number): string {
+  const date = new Date(Date.now() + hoursFromNow * 3_600_000);
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
+const maintenanceDraft = reactive({
+  serviceId: '',
+  title: '',
+  message: '',
+  startedAt: localDateTimeOffset(1),
+  endsAt: localDateTimeOffset(3)
 });
 
 const updateDrafts = reactive<Record<string, { phase: IncidentPhase; message: string }>>({});
@@ -62,6 +78,7 @@ watch(
   () => props.services,
   (services) => {
     if (!draft.serviceId && services[0]) draft.serviceId = services[0].id;
+    if (!maintenanceDraft.serviceId && services[0]) maintenanceDraft.serviceId = services[0].id;
   },
   { immediate: true }
 );
@@ -180,6 +197,29 @@ function removeIncident(id: string): Promise<void> {
     toast.success(t('status.admin.deleted'));
   });
 }
+
+function submitMaintenance(): Promise<void> {
+  return guarded(async () => {
+    await admin.createMaintenance({
+      serviceId: maintenanceDraft.serviceId,
+      title: maintenanceDraft.title,
+      message: maintenanceDraft.message,
+      startedAt: new Date(maintenanceDraft.startedAt).toISOString(),
+      endsAt: new Date(maintenanceDraft.endsAt).toISOString()
+    });
+    maintenanceDraft.title = '';
+    maintenanceDraft.message = '';
+    toast.success(t('status.maintenance.created'));
+  });
+}
+
+function removeMaintenance(id: string): Promise<void> {
+  if (!window.confirm(t('status.maintenance.confirmDelete'))) return Promise.resolve();
+  return guarded(async () => {
+    await admin.removeMaintenance(id);
+    toast.success(t('status.maintenance.deleted'));
+  });
+}
 </script>
 
 <template>
@@ -266,6 +306,92 @@ function removeIncident(id: string): Promise<void> {
             {{ $t('status.admin.create') }}
           </AppButton>
         </form>
+
+        <form class="admin__card" @submit.prevent="submitMaintenance">
+          <h2 class="admin__heading">{{ $t('status.maintenance.schedule') }}</h2>
+          <div class="admin__row">
+            <div class="admin__field">
+              <label class="admin__label" for="maint-service">
+                {{ $t('status.admin.service') }}
+              </label>
+              <AppSelect
+                id="maint-service"
+                v-model="maintenanceDraft.serviceId"
+                :options="serviceOptions" />
+            </div>
+            <div class="admin__field">
+              <label class="admin__label" for="maint-title">
+                {{ $t('status.admin.incidentTitle') }}
+              </label>
+              <AppInput id="maint-title" v-model="maintenanceDraft.title" />
+            </div>
+          </div>
+          <div class="admin__row">
+            <div class="admin__field">
+              <label class="admin__label" for="maint-start">
+                {{ $t('status.maintenance.startsAt') }}
+              </label>
+              <input
+                id="maint-start"
+                v-model="maintenanceDraft.startedAt"
+                type="datetime-local"
+                class="admin__datetime" />
+            </div>
+            <div class="admin__field">
+              <label class="admin__label" for="maint-end">
+                {{ $t('status.maintenance.endsAt') }}
+              </label>
+              <input
+                id="maint-end"
+                v-model="maintenanceDraft.endsAt"
+                type="datetime-local"
+                class="admin__datetime" />
+            </div>
+          </div>
+          <div class="admin__field">
+            <label class="admin__label" for="maint-message">
+              {{ $t('status.admin.message') }}
+            </label>
+            <AppTextarea
+              id="maint-message"
+              v-model="maintenanceDraft.message"
+              :placeholder="$t('status.maintenance.messagePlaceholder')"
+              :rows="3" />
+          </div>
+          <AppButton
+            type="submit"
+            :loading="isBusy"
+            :disabled="
+              maintenanceDraft.title.trim().length < 3 ||
+              maintenanceDraft.message.trim().length < 3 ||
+              !maintenanceDraft.startedAt ||
+              !maintenanceDraft.endsAt
+            ">
+            <AppIcon name="ph:calendar-blank" />
+            {{ $t('status.maintenance.publish') }}
+          </AppButton>
+        </form>
+
+        <article v-for="item in props.maintenances" :key="item.id" class="admin__card">
+          <header class="admin__incident-head">
+            <div class="admin__title-block">
+              <h3 class="admin__incident-title">{{ item.title }}</h3>
+              <p class="admin__incident-meta">
+                {{ serviceName(item.serviceId) }} · {{ formatDateTime(item.startedAt) }} –
+                {{ formatDateTime(item.endsAt) }}
+              </p>
+            </div>
+            <AppButton
+              variant="danger"
+              size="sm"
+              :disabled="isBusy"
+              @click="removeMaintenance(item.id)">
+              <AppIcon name="ph:trash" />
+              {{ $t('status.admin.delete') }}
+            </AppButton>
+          </header>
+          <p class="admin__update-message">{{ item.message }}</p>
+        </article>
 
         <p v-if="props.incidents.length === 0" class="admin__empty">
           {{ $t('status.admin.empty') }}
@@ -707,6 +833,26 @@ function removeIncident(id: string): Promise<void> {
   &__divider {
     height: 1px;
     background: var(--color-border);
+  }
+
+  &__datetime {
+    width: 100%;
+    padding: 0.5625rem var(--space-3);
+    font-size: var(--text-sm);
+    line-height: var(--leading-normal);
+    color: var(--color-text-primary);
+    background: var(--color-bg);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+    transition:
+      border-color var(--transition-base),
+      box-shadow var(--transition-base);
+
+    &:focus {
+      outline: none;
+      border-color: var(--color-border-focus);
+      box-shadow: 0 0 0 3px var(--color-ring);
+    }
   }
 
   &__empty {

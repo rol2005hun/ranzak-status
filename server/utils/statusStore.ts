@@ -1,5 +1,6 @@
 import { randomUUID } from 'node:crypto';
 
+import { notifyIncidentOpened, notifyIncidentUpdate } from '~~/server/utils/discord';
 import {
   FAILURES_BEFORE_INCIDENT,
   HISTORY_DAYS,
@@ -13,14 +14,17 @@ import { getMongoDb } from '~~/server/utils/mongo';
 import type {
   CheckResult,
   Incident,
+  Maintenance,
   MonitorConfig,
   MonitorRecord
 } from '~~/app/features/status/types/status.types';
 
 const RECORD_PREFIX = 'record:';
 const INCIDENTS_KEY = 'incidents';
+const MAINTENANCES_KEY = 'maintenances';
 const RECORDS_COLLECTION = 'status_records';
 const INCIDENTS_COLLECTION = 'status_incidents';
+const MAINTENANCES_COLLECTION = 'status_maintenances';
 
 function storage() {
   return useStorage('status');
@@ -74,6 +78,29 @@ export async function writeIncidents(incidents: Incident[]): Promise<void> {
     return;
   }
   await storage().setItem(INCIDENTS_KEY, incidents);
+}
+
+export async function readMaintenances(): Promise<Maintenance[]> {
+  const db = await getMongoDb();
+  if (db) {
+    const doc = await db
+      .collection<{ _id: string; items: Maintenance[] }>(MAINTENANCES_COLLECTION)
+      .findOne({ _id: 'all' });
+    return doc?.items ?? [];
+  }
+  const stored = await storage().getItem<Maintenance[]>(MAINTENANCES_KEY);
+  return stored ?? [];
+}
+
+export async function writeMaintenances(maintenances: Maintenance[]): Promise<void> {
+  const db = await getMongoDb();
+  if (db) {
+    await db
+      .collection<{ _id: string; items: Maintenance[] }>(MAINTENANCES_COLLECTION)
+      .updateOne({ _id: 'all' }, { $set: { items: maintenances } }, { upsert: true });
+    return;
+  }
+  await storage().setItem(MAINTENANCES_KEY, maintenances);
 }
 
 function dayKey(iso: string): string {
@@ -133,7 +160,7 @@ function reconcileIncident(
   monitor: MonitorConfig,
   record: MonitorRecord,
   result: CheckResult
-): void {
+): (() => Promise<void>) | null {
   const open = incidents.find(
     (incident) =>
       incident.serviceId === monitor.id && incident.automatic && incident.resolvedAt === null
@@ -142,7 +169,7 @@ function reconcileIncident(
   if (result.state === 'down') {
     if (!open && record.consecutiveFailures >= FAILURES_BEFORE_INCIDENT) {
       const startedAt = record.firstFailureAt ?? result.timestamp;
-      incidents.push({
+      const incident: Incident = {
         id: randomUUID(),
         serviceId: monitor.id,
         title: `${monitor.name} is unreachable`,
@@ -158,20 +185,26 @@ function reconcileIncident(
             message: `Automatic monitoring detected ${record.consecutiveFailures} consecutive failed checks (${result.error ?? 'no response'}).`
           }
         ]
-      });
+      };
+      incidents.push(incident);
+      return () => notifyIncidentOpened(incident);
     }
-    return;
+    return null;
   }
 
   if (open) {
+    const message = 'The service is responding normally again.';
     open.resolvedAt = result.timestamp;
     open.updates.push({
       id: randomUUID(),
       timestamp: result.timestamp,
       phase: 'resolved',
-      message: 'The service is responding normally again.'
+      message
     });
+    return () => notifyIncidentUpdate(open, message, 'resolved');
   }
+
+  return null;
 }
 
 export async function runAllChecks(): Promise<void> {
@@ -179,6 +212,7 @@ export async function runAllChecks(): Promise<void> {
     MONITORS.map(async (monitor) => ({ monitor, result: await probe(monitor) }))
   );
   const incidents = await readIncidents();
+  const notifications: Array<() => Promise<void>> = [];
 
   for (const { monitor, result } of results) {
     const record = await readRecord(monitor.id);
@@ -190,7 +224,8 @@ export async function runAllChecks(): Promise<void> {
       record.consecutiveFailures = 0;
     }
 
-    reconcileIncident(incidents, monitor, record, result);
+    const notify = reconcileIncident(incidents, monitor, record, result);
+    if (notify) notifications.push(notify);
 
     if (result.state !== 'down') {
       record.firstFailureAt = null;
@@ -209,4 +244,5 @@ export async function runAllChecks(): Promise<void> {
   }
 
   await writeIncidents(incidents);
+  await Promise.all(notifications.map((notify) => notify()));
 }

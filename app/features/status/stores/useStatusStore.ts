@@ -1,4 +1,4 @@
-import type { Incident, StatusPayload } from '../types/status.types';
+import type { Incident, Maintenance, StatusPayload } from '../types/status.types';
 
 export const useStatusStore = defineStore('status', () => {
   const payload = ref<StatusPayload | null>(null);
@@ -17,6 +17,8 @@ export const useStatusStore = defineStore('status', () => {
     incidents.value.filter((incident) => incident.resolvedAt !== null)
   );
 
+  const maintenances = computed<Maintenance[]>(() => payload.value?.maintenances ?? []);
+
   function load(next: StatusPayload): void {
     payload.value = next;
   }
@@ -32,6 +34,7 @@ export const useStatusStore = defineStore('status', () => {
     incidents,
     activeIncidents,
     pastIncidents,
+    maintenances,
     load
   };
 });

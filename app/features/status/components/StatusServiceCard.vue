@@ -1,13 +1,20 @@
 <script setup lang="ts">
-import type { ServiceSummary } from '../types/status.types';
+import type { Maintenance, ServiceSummary } from '../types/status.types';
 
 interface Props {
   service: ServiceSummary;
+  maintenance?: Maintenance | null;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { maintenance: null });
 const { t } = useI18n();
 const { formatPercent, formatRelative, formatDate } = useStatusFormat();
+const now = useState<number>('status-now', () => Date.now());
+
+const maintenanceState = computed<'inProgress' | 'scheduled' | null>(() => {
+  if (!props.maintenance) return null;
+  return now.value >= new Date(props.maintenance.startedAt).getTime() ? 'inProgress' : 'scheduled';
+});
 
 function ms(value: number | null): string {
   return value === null ? t('status.service.noLatency') : t('status.service.latency', { value });
@@ -66,6 +73,15 @@ const metrics = computed(() => [
         </a>
       </div>
     </header>
+
+    <p v-if="props.maintenance && maintenanceState" class="service__maintenance">
+      <AppIcon
+        :name="maintenanceState === 'inProgress' ? 'ph:wrench' : 'ph:calendar-blank'"
+        size="0.875rem" />
+      <span>
+        {{ $t(`status.maintenance.state.${maintenanceState}`) }}: {{ props.maintenance.title }}
+      </span>
+    </p>
 
     <p
       v-if="props.service.lastError && props.service.status !== 'operational'"
@@ -246,6 +262,23 @@ const metrics = computed(() => [
   &--outage &__dot,
   &--degraded &__dot {
     animation: blink 1.6s ease-in-out infinite;
+  }
+
+  &__maintenance {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    padding: 0.375rem var(--space-2);
+    font-size: var(--text-xs);
+    color: var(--color-primary);
+    background: color-mix(in srgb, var(--color-primary) 10%, transparent);
+    border-radius: var(--radius-md);
+
+    span {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
   }
 
   &__error {

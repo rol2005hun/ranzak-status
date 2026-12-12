@@ -54,6 +54,16 @@ export interface Incident {
   updates: IncidentUpdate[];
 }
 
+export interface Maintenance {
+  id: string;
+  serviceId: string;
+  title: string;
+  message: string;
+  startedAt: string;
+  endsAt: string;
+  createdAt: string;
+}
+
 export interface DayBar {
   date: string;
   status: ServiceStatus;
@@ -98,6 +108,7 @@ export interface StatusPayload {
   generatedAt: string;
   services: ServiceSummary[];
   incidents: Incident[];
+  maintenances: Maintenance[];
   stats: StatusSummaryStats;
   checkIntervalSeconds: number;
 }
@@ -121,4 +132,12 @@ export interface AddIncidentUpdateInput {
 export interface EditIncidentUpdateInput {
   phase: IncidentPhase;
   message: string;
+}
+
+export interface CreateMaintenanceInput {
+  serviceId: string;
+  title: string;
+  message: string;
+  startedAt: string;
+  endsAt: string;
 }

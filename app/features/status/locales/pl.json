@@ -141,5 +141,27 @@
     "sunset": "Zachód słońca",
     "midnight": "Północ",
     "nord": "Nord"
+  },
+  "filter": {
+    "label": "Filtruj usługi",
+    "all": "Wszystkie",
+    "searchPlaceholder": "Szukaj usług…",
+    "clear": "Wyczyść",
+    "noResults": "Brak pasujących usług."
+  },
+  "maintenance": {
+    "title": "Scheduled maintenance",
+    "schedule": "Schedule maintenance",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "messagePlaceholder": "What is being updated, and will there be any interruption?",
+    "publish": "Publish maintenance",
+    "created": "Maintenance scheduled.",
+    "deleted": "Maintenance deleted.",
+    "confirmDelete": "Delete this scheduled maintenance?",
+    "state": {
+      "scheduled": "Scheduled",
+      "inProgress": "In progress"
+    }
   }
 }

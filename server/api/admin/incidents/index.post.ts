@@ -2,6 +2,7 @@ import { randomUUID } from 'node:crypto';
 
 import { assertAdmin } from '~~/server/utils/adminAuth';
 import { createIncidentSchema } from '~~/server/utils/adminSchemas';
+import { notifyIncidentOpened } from '~~/server/utils/discord';
 import { readIncidents, writeIncidents } from '~~/server/utils/statusStore';
 
 import type { Incident } from '~~/app/features/status/types/status.types';
@@ -28,5 +29,6 @@ export default defineEventHandler(async (event) => {
   const incidents = await readIncidents();
   incidents.push(incident);
   await writeIncidents(incidents);
+  await notifyIncidentOpened(incident);
   return incident;
 });

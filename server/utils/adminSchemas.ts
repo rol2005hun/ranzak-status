@@ -21,3 +21,15 @@ export const addUpdateSchema = z.object({
 });
 
 export const editUpdateSchema = addUpdateSchema;
+
+export const createMaintenanceSchema = z
+  .object({
+    serviceId: z.enum(serviceIds),
+    title: z.string().trim().min(3).max(120),
+    message: z.string().trim().min(3).max(2000),
+    startedAt: z.string().datetime({ offset: true }),
+    endsAt: z.string().datetime({ offset: true })
+  })
+  .refine((data) => new Date(data.endsAt).getTime() > new Date(data.startedAt).getTime(), {
+    message: 'endsAt must be after startedAt'
+  });

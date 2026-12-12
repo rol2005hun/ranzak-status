@@ -1,8 +1,10 @@
 import type {
   AddIncidentUpdateInput,
   CreateIncidentInput,
+  CreateMaintenanceInput,
   EditIncidentUpdateInput,
   Incident,
+  Maintenance,
   UpdateIncidentInput
 } from '../types/status.types';
 
@@ -75,6 +77,18 @@ export function useStatusAdmin() {
     await $fetch(`/api/admin/incidents/${id}`, { method: 'DELETE', headers: headers() });
   }
 
+  function createMaintenance(input: CreateMaintenanceInput): Promise<Maintenance> {
+    return $fetch<Maintenance>('/api/admin/maintenances', {
+      method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  async function removeMaintenance(id: string): Promise<void> {
+    await $fetch(`/api/admin/maintenances/${id}`, { method: 'DELETE', headers: headers() });
+  }
+
   return {
     isUnlocked,
     unlock,
@@ -83,6 +97,8 @@ export function useStatusAdmin() {
     updateIncident,
     addUpdate,
     editUpdate,
-    removeIncident
+    removeIncident,
+    createMaintenance,
+    removeMaintenance
   };
 }

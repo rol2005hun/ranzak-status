@@ -141,5 +141,27 @@
     "sunset": "Закат",
     "midnight": "Полночь",
     "nord": "Норд"
+  },
+  "filter": {
+    "label": "Фильтр сервисов",
+    "all": "Все",
+    "searchPlaceholder": "Поиск сервисов…",
+    "clear": "Сбросить",
+    "noResults": "Нет подходящих сервисов."
+  },
+  "maintenance": {
+    "title": "Scheduled maintenance",
+    "schedule": "Schedule maintenance",
+    "startsAt": "Starts at",
+    "endsAt": "Ends at",
+    "messagePlaceholder": "What is being updated, and will there be any interruption?",
+    "publish": "Publish maintenance",
+    "created": "Maintenance scheduled.",
+    "deleted": "Maintenance deleted.",
+    "confirmDelete": "Delete this scheduled maintenance?",
+    "state": {
+      "scheduled": "Scheduled",
+      "inProgress": "In progress"
+    }
   }
 }

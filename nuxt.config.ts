@@ -46,7 +46,8 @@ export default defineNuxtConfig({
   runtimeConfig: {
     adminToken: '',
     mongodbUri: '',
-    cronSecret: ''
+    cronSecret: '',
+    discordWebhookUrl: ''
   },
 
   nitro: {
@@ -122,7 +123,10 @@ export default defineNuxtConfig({
         'ph:number-circle-two',
         'ph:number-circle-one',
         'ph:chart-line-up',
-        'ph:wallet'
+        'ph:wallet',
+        'ph:magnifying-glass',
+        'ph:wrench',
+        'ph:calendar-blank'
       ]
     }
   },
