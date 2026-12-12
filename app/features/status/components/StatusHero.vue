@@ -24,20 +24,22 @@ const latency = computed<string>(() => {
   <section class="hero" :class="`hero--${props.overall}`" aria-live="polite">
     <div class="hero__top">
       <div class="hero__copy">
-        <span class="hero__state">
-          <span class="hero__dot" aria-hidden="true" />
-          {{ $t(`status.state.${props.overall}`) }}
-        </span>
         <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
         <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
       </div>
 
-      <p v-if="props.generatedAt" class="hero__meta">
-        <span>
-          {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}
+      <div class="hero__aside">
+        <span class="hero__state">
+          <span class="hero__dot" aria-hidden="true" />
+          {{ $t(`status.state.${props.overall}`) }}
         </span>
-        <time :datetime="props.generatedAt">{{ formatTime(props.generatedAt) }}</time>
-      </p>
+        <p v-if="props.generatedAt" class="hero__meta">
+          <span>
+            {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}
+          </span>
+          <time :datetime="props.generatedAt">{{ formatTime(props.generatedAt) }}</time>
+        </p>
+      </div>
     </div>
 
     <dl class="hero__stats">
@@ -92,8 +94,15 @@ const latency = computed<string>(() => {
   &__copy {
     display: flex;
     flex-direction: column;
-    gap: var(--space-2);
+    gap: var(--space-1);
     align-items: flex-start;
+  }
+
+  &__aside {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    align-items: flex-end;
   }
 
   &__state {
@@ -128,7 +137,6 @@ const latency = computed<string>(() => {
   }
 
   &__title {
-    margin-top: var(--space-1);
     font-family: var(--font-display);
     font-size: clamp(1.625rem, 3vw, 2.25rem);
     font-weight: var(--font-weight-semibold);
@@ -200,6 +208,10 @@ const latency = computed<string>(() => {
 }
 
 @media (max-width: 720px) {
+  .hero__aside {
+    align-items: flex-start;
+  }
+
   .hero__stats {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

@@ -14,6 +14,12 @@ interface Props {
   maintenances: Maintenance[];
 }
 
+interface PendingConfirm {
+  title: string;
+  message: string;
+  action: () => Promise<void>;
+}
+
 const props = defineProps<Props>();
 const emit = defineEmits<{ changed: [] }>();
 
@@ -25,6 +31,9 @@ const { formatDateTime } = useStatusFormat();
 const tokenInput = ref('');
 const unlockError = ref('');
 const isBusy = ref(false);
+
+const confirmOpen = ref(false);
+const pendingConfirm = ref<PendingConfirm | null>(null);
 
 const draft = reactive({
   serviceId: '',
@@ -39,6 +48,12 @@ function localDateTimeOffset(hoursFromNow: number): string {
   return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
 }
 
+function isoToLocalInput(iso: string): string {
+  const date = new Date(iso);
+  const pad = (value: number): string => String(value).padStart(2, '0');
+  return `${date.getFullYear()}-${pad(date.getMonth() + 1)}-${pad(date.getDate())}T${pad(date.getHours())}:${pad(date.getMinutes())}`;
+}
+
 const maintenanceDraft = reactive({
   serviceId: '',
   title: '',
@@ -48,12 +63,27 @@ const maintenanceDraft = reactive({
 });
 
 const updateDrafts = reactive<Record<string, { phase: IncidentPhase; message: string }>>({});
-const editingTitleId = ref<string | null>(null);
-const titleDraft = ref('');
+
+const editingIncidentId = ref<string | null>(null);
+const editIncidentDraft = reactive({
+  serviceId: '',
+  severity: 'outage' as IncidentSeverity,
+  title: ''
+});
+
 const editingUpdateKey = ref<string | null>(null);
 const editUpdateDraft = reactive<{ phase: IncidentPhase; message: string }>({
   phase: 'investigating',
   message: ''
+});
+
+const editingMaintenanceId = ref<string | null>(null);
+const editMaintenanceDraft = reactive({
+  serviceId: '',
+  title: '',
+  message: '',
+  startedAt: '',
+  endsAt: ''
 });
 
 const serviceOptions = computed(() =>
@@ -99,14 +129,28 @@ function serviceName(id: string): string {
   return props.services.find((service) => service.id === id)?.name ?? id;
 }
 
-function startEditTitle(incident: Incident): void {
-  editingTitleId.value = incident.id;
-  titleDraft.value = incident.title;
+function askConfirm(title: string, message: string, action: () => Promise<void>): void {
+  pendingConfirm.value = { title, message, action };
+  confirmOpen.value = true;
 }
 
-function cancelEditTitle(): void {
-  editingTitleId.value = null;
-  titleDraft.value = '';
+async function runConfirmed(): Promise<void> {
+  const current = pendingConfirm.value;
+  confirmOpen.value = false;
+  pendingConfirm.value = null;
+  if (current) await current.action();
+}
+
+function startEditIncident(incident: Incident): void {
+  editingIncidentId.value = incident.id;
+  editIncidentDraft.serviceId = incident.serviceId;
+  editIncidentDraft.severity = incident.severity;
+  editIncidentDraft.title = incident.title;
+}
+
+function cancelEditIncident(): void {
+  editingIncidentId.value = null;
+  editIncidentDraft.title = '';
 }
 
 function startEditUpdate(incidentId: string, update: IncidentUpdate): void {
@@ -118,6 +162,19 @@ function startEditUpdate(incidentId: string, update: IncidentUpdate): void {
 function cancelEditUpdate(): void {
   editingUpdateKey.value = null;
   editUpdateDraft.message = '';
+}
+
+function startEditMaintenance(item: Maintenance): void {
+  editingMaintenanceId.value = item.id;
+  editMaintenanceDraft.serviceId = item.serviceId;
+  editMaintenanceDraft.title = item.title;
+  editMaintenanceDraft.message = item.message;
+  editMaintenanceDraft.startedAt = isoToLocalInput(item.startedAt);
+  editMaintenanceDraft.endsAt = isoToLocalInput(item.endsAt);
+}
+
+function cancelEditMaintenance(): void {
+  editingMaintenanceId.value = null;
 }
 
 async function guarded(action: () => Promise<void>): Promise<void> {
@@ -162,10 +219,14 @@ function submitIncident(): Promise<void> {
   });
 }
 
-function submitTitleEdit(id: string): Promise<void> {
+function submitIncidentEdit(id: string): Promise<void> {
   return guarded(async () => {
-    await admin.updateIncident(id, { title: titleDraft.value });
-    cancelEditTitle();
+    await admin.updateIncident(id, {
+      serviceId: editIncidentDraft.serviceId,
+      severity: editIncidentDraft.severity,
+      title: editIncidentDraft.title
+    });
+    cancelEditIncident();
     toast.success(t('status.admin.titleUpdated'));
   });
 }
@@ -190,12 +251,22 @@ function submitUpdateEdit(incidentId: string, updateId: string): Promise<void> {
   });
 }
 
-function removeIncident(id: string): Promise<void> {
-  if (!window.confirm(t('status.admin.confirmDelete'))) return Promise.resolve();
-  return guarded(async () => {
-    await admin.removeIncident(id);
-    toast.success(t('status.admin.deleted'));
-  });
+function confirmRemoveUpdate(incidentId: string, updateId: string): void {
+  askConfirm(t('status.admin.confirmTitle'), t('status.admin.confirmDeleteUpdate'), () =>
+    guarded(async () => {
+      await admin.removeUpdate(incidentId, updateId);
+      toast.success(t('status.admin.updateDeleted'));
+    })
+  );
+}
+
+function confirmRemoveIncident(id: string): void {
+  askConfirm(t('status.admin.confirmTitle'), t('status.admin.confirmDelete'), () =>
+    guarded(async () => {
+      await admin.removeIncident(id);
+      toast.success(t('status.admin.deleted'));
+    })
+  );
 }
 
 function submitMaintenance(): Promise<void> {
@@ -213,12 +284,27 @@ function submitMaintenance(): Promise<void> {
   });
 }
 
-function removeMaintenance(id: string): Promise<void> {
-  if (!window.confirm(t('status.maintenance.confirmDelete'))) return Promise.resolve();
+function submitMaintenanceEdit(id: string): Promise<void> {
   return guarded(async () => {
-    await admin.removeMaintenance(id);
-    toast.success(t('status.maintenance.deleted'));
+    await admin.updateMaintenance(id, {
+      serviceId: editMaintenanceDraft.serviceId,
+      title: editMaintenanceDraft.title,
+      message: editMaintenanceDraft.message,
+      startedAt: new Date(editMaintenanceDraft.startedAt).toISOString(),
+      endsAt: new Date(editMaintenanceDraft.endsAt).toISOString()
+    });
+    cancelEditMaintenance();
+    toast.success(t('status.maintenance.updated'));
   });
+}
+
+function confirmRemoveMaintenance(id: string): void {
+  askConfirm(t('status.admin.confirmTitle'), t('status.maintenance.confirmDelete'), () =>
+    guarded(async () => {
+      await admin.removeMaintenance(id);
+      toast.success(t('status.maintenance.deleted'));
+    })
+  );
 }
 </script>
 
@@ -301,7 +387,7 @@ function removeMaintenance(id: string): Promise<void> {
           <AppButton
             type="submit"
             :loading="isBusy"
-            :disabled="draft.title.length < 3 || draft.message.length < 3">
+            :disabled="draft.title.trim().length < 3 || draft.message.trim().length < 3">
             <AppIcon name="ph:megaphone" />
             {{ $t('status.admin.create') }}
           </AppButton>
@@ -373,24 +459,115 @@ function removeMaintenance(id: string): Promise<void> {
         </form>
 
         <article v-for="item in props.maintenances" :key="item.id" class="admin__card">
-          <header class="admin__incident-head">
-            <div class="admin__title-block">
-              <h3 class="admin__incident-title">{{ item.title }}</h3>
-              <p class="admin__incident-meta">
-                {{ serviceName(item.serviceId) }} · {{ formatDateTime(item.startedAt) }} –
-                {{ formatDateTime(item.endsAt) }}
-              </p>
+          <form
+            v-if="editingMaintenanceId === item.id"
+            class="admin__edit-box"
+            @submit.prevent="submitMaintenanceEdit(item.id)">
+            <div class="admin__row">
+              <div class="admin__field">
+                <label class="admin__label" :for="`edit-maint-service-${item.id}`">
+                  {{ $t('status.admin.service') }}
+                </label>
+                <AppSelect
+                  :id="`edit-maint-service-${item.id}`"
+                  v-model="editMaintenanceDraft.serviceId"
+                  :options="serviceOptions" />
+              </div>
+              <div class="admin__field">
+                <label class="admin__label" :for="`edit-maint-title-${item.id}`">
+                  {{ $t('status.admin.incidentTitle') }}
+                </label>
+                <AppInput
+                  :id="`edit-maint-title-${item.id}`"
+                  v-model="editMaintenanceDraft.title" />
+              </div>
             </div>
-            <AppButton
-              variant="danger"
-              size="sm"
-              :disabled="isBusy"
-              @click="removeMaintenance(item.id)">
-              <AppIcon name="ph:trash" />
-              {{ $t('status.admin.delete') }}
-            </AppButton>
-          </header>
-          <p class="admin__update-message">{{ item.message }}</p>
+            <div class="admin__row">
+              <div class="admin__field">
+                <label class="admin__label" :for="`edit-maint-start-${item.id}`">
+                  {{ $t('status.maintenance.startsAt') }}
+                </label>
+                <input
+                  :id="`edit-maint-start-${item.id}`"
+                  v-model="editMaintenanceDraft.startedAt"
+                  type="datetime-local"
+                  class="admin__datetime" />
+              </div>
+              <div class="admin__field">
+                <label class="admin__label" :for="`edit-maint-end-${item.id}`">
+                  {{ $t('status.maintenance.endsAt') }}
+                </label>
+                <input
+                  :id="`edit-maint-end-${item.id}`"
+                  v-model="editMaintenanceDraft.endsAt"
+                  type="datetime-local"
+                  class="admin__datetime" />
+              </div>
+            </div>
+            <div class="admin__field">
+              <label class="admin__label" :for="`edit-maint-msg-${item.id}`">
+                {{ $t('status.admin.message') }}
+              </label>
+              <AppTextarea
+                :id="`edit-maint-msg-${item.id}`"
+                v-model="editMaintenanceDraft.message"
+                :rows="3" />
+            </div>
+            <div class="admin__inline-actions">
+              <AppButton
+                type="submit"
+                size="sm"
+                :loading="isBusy"
+                :disabled="
+                  editMaintenanceDraft.title.trim().length < 3 ||
+                  editMaintenanceDraft.message.trim().length < 3 ||
+                  !editMaintenanceDraft.startedAt ||
+                  !editMaintenanceDraft.endsAt
+                ">
+                <AppIcon name="ph:check-bold" />
+                {{ $t('status.admin.save') }}
+              </AppButton>
+              <AppButton
+                variant="ghost"
+                size="sm"
+                :disabled="isBusy"
+                @click="cancelEditMaintenance">
+                <AppIcon name="ph:x" />
+                {{ $t('status.admin.cancel') }}
+              </AppButton>
+            </div>
+          </form>
+
+          <template v-else>
+            <header class="admin__incident-head">
+              <div class="admin__title-block">
+                <div class="admin__title-row">
+                  <h3 class="admin__incident-title">{{ item.title }}</h3>
+                  <button
+                    type="button"
+                    class="admin__icon-btn"
+                    :aria-label="$t('status.maintenance.edit')"
+                    :title="$t('status.maintenance.edit')"
+                    @click="startEditMaintenance(item)">
+                    <AppIcon name="ph:pencil-simple" size="0.9rem" />
+                  </button>
+                </div>
+                <p class="admin__incident-meta">
+                  {{ serviceName(item.serviceId) }} · {{ formatDateTime(item.startedAt) }} –
+                  {{ formatDateTime(item.endsAt) }}
+                </p>
+              </div>
+              <AppButton
+                variant="danger"
+                size="sm"
+                :disabled="isBusy"
+                @click="confirmRemoveMaintenance(item.id)">
+                <AppIcon name="ph:trash" />
+                {{ $t('status.admin.delete') }}
+              </AppButton>
+            </header>
+            <p class="admin__update-message">{{ item.message }}</p>
+          </template>
         </article>
 
         <p v-if="props.incidents.length === 0" class="admin__empty">
@@ -400,23 +577,46 @@ function removeMaintenance(id: string): Promise<void> {
         <article v-for="incident in props.incidents" :key="incident.id" class="admin__card">
           <header class="admin__incident-head">
             <form
-              v-if="editingTitleId === incident.id"
-              class="admin__title-edit"
-              @submit.prevent="submitTitleEdit(incident.id)">
-              <AppInput
-                :id="`edit-title-${incident.id}`"
-                v-model="titleDraft"
-                :aria-label="$t('status.admin.incidentTitle')" />
+              v-if="editingIncidentId === incident.id"
+              class="admin__edit-box admin__title-edit"
+              @submit.prevent="submitIncidentEdit(incident.id)">
+              <div class="admin__row">
+                <div class="admin__field">
+                  <label class="admin__label" :for="`edit-service-${incident.id}`">
+                    {{ $t('status.admin.service') }}
+                  </label>
+                  <AppSelect
+                    :id="`edit-service-${incident.id}`"
+                    v-model="editIncidentDraft.serviceId"
+                    :options="serviceOptions" />
+                </div>
+                <div class="admin__field">
+                  <label class="admin__label" :for="`edit-severity-${incident.id}`">
+                    {{ $t('status.admin.severity') }}
+                  </label>
+                  <AppSelect
+                    :id="`edit-severity-${incident.id}`"
+                    :model-value="editIncidentDraft.severity"
+                    :options="severityOptions"
+                    @update:model-value="editIncidentDraft.severity = $event as IncidentSeverity" />
+                </div>
+              </div>
+              <div class="admin__field">
+                <label class="admin__label" :for="`edit-title-${incident.id}`">
+                  {{ $t('status.admin.incidentTitle') }}
+                </label>
+                <AppInput :id="`edit-title-${incident.id}`" v-model="editIncidentDraft.title" />
+              </div>
               <div class="admin__inline-actions">
                 <AppButton
                   type="submit"
                   size="sm"
                   :loading="isBusy"
-                  :disabled="titleDraft.trim().length < 3">
+                  :disabled="editIncidentDraft.title.trim().length < 3">
                   <AppIcon name="ph:check-bold" />
                   {{ $t('status.admin.save') }}
                 </AppButton>
-                <AppButton variant="ghost" size="sm" :disabled="isBusy" @click="cancelEditTitle">
+                <AppButton variant="ghost" size="sm" :disabled="isBusy" @click="cancelEditIncident">
                   <AppIcon name="ph:x" />
                   {{ $t('status.admin.cancel') }}
                 </AppButton>
@@ -430,7 +630,7 @@ function removeMaintenance(id: string): Promise<void> {
                   class="admin__icon-btn"
                   :aria-label="$t('status.admin.editTitle')"
                   :title="$t('status.admin.editTitle')"
-                  @click="startEditTitle(incident)">
+                  @click="startEditIncident(incident)">
                   <AppIcon name="ph:pencil-simple" size="0.9rem" />
                 </button>
               </div>
@@ -445,7 +645,7 @@ function removeMaintenance(id: string): Promise<void> {
               variant="danger"
               size="sm"
               :disabled="isBusy"
-              @click="removeIncident(incident.id)">
+              @click="confirmRemoveIncident(incident.id)">
               <AppIcon name="ph:trash" />
               {{ $t('status.admin.delete') }}
             </AppButton>
@@ -462,7 +662,7 @@ function removeMaintenance(id: string): Promise<void> {
                 <div class="admin__timeline-content">
                   <form
                     v-if="editingUpdateKey === updateKey(incident.id, update.id)"
-                    class="admin__update-edit"
+                    class="admin__edit-box"
                     @submit.prevent="submitUpdateEdit(incident.id, update.id)">
                     <div class="admin__row">
                       <div class="admin__field">
@@ -513,14 +713,25 @@ function removeMaintenance(id: string): Promise<void> {
                           {{ formatDateTime(update.timestamp) }}
                         </time>
                       </div>
-                      <button
-                        type="button"
-                        class="admin__icon-btn"
-                        :aria-label="$t('status.admin.editUpdate')"
-                        :title="$t('status.admin.editUpdate')"
-                        @click="startEditUpdate(incident.id, update)">
-                        <AppIcon name="ph:pencil-simple" size="0.875rem" />
-                      </button>
+                      <div class="admin__item-actions">
+                        <button
+                          type="button"
+                          class="admin__icon-btn"
+                          :aria-label="$t('status.admin.editUpdate')"
+                          :title="$t('status.admin.editUpdate')"
+                          @click="startEditUpdate(incident.id, update)">
+                          <AppIcon name="ph:pencil-simple" size="0.875rem" />
+                        </button>
+                        <button
+                          v-if="incident.updates.length > 1"
+                          type="button"
+                          class="admin__icon-btn admin__icon-btn--danger"
+                          :aria-label="$t('status.admin.delete')"
+                          :title="$t('status.admin.delete')"
+                          @click="confirmRemoveUpdate(incident.id, update.id)">
+                          <AppIcon name="ph:trash" size="0.875rem" />
+                        </button>
+                      </div>
                     </div>
                     <p class="admin__update-message">{{ update.message }}</p>
                   </template>
@@ -562,6 +773,22 @@ function removeMaintenance(id: string): Promise<void> {
         </article>
       </template>
     </ClientOnly>
+
+    <AppModal
+      v-model="confirmOpen"
+      :title="pendingConfirm?.title ?? $t('status.admin.confirmTitle')"
+      size="sm">
+      <p class="admin__confirm-text">{{ pendingConfirm?.message }}</p>
+      <template #footer>
+        <AppButton variant="ghost" size="sm" @click="confirmOpen = false">
+          {{ $t('status.admin.cancel') }}
+        </AppButton>
+        <AppButton variant="danger" size="sm" :loading="isBusy" @click="runConfirmed">
+          <AppIcon name="ph:trash" />
+          {{ $t('status.admin.delete') }}
+        </AppButton>
+      </template>
+    </AppModal>
   </div>
 </template>
 
@@ -680,11 +907,15 @@ function removeMaintenance(id: string): Promise<void> {
   }
 
   &__title-edit {
-    display: flex;
     flex: 1;
-    flex-direction: column;
-    gap: var(--space-2);
     min-width: 0;
+  }
+
+  &__item-actions {
+    display: flex;
+    flex-shrink: 0;
+    gap: 2px;
+    align-items: center;
   }
 
   &__inline-actions {
@@ -714,6 +945,12 @@ function removeMaintenance(id: string): Promise<void> {
       color: var(--color-text-primary);
       background: var(--color-surface-hover);
       border-color: var(--color-border);
+    }
+
+    &--danger:hover {
+      color: var(--color-danger);
+      background: var(--color-danger-light);
+      border-color: color-mix(in srgb, var(--color-danger) 35%, var(--color-border));
     }
   }
 
@@ -820,7 +1057,7 @@ function removeMaintenance(id: string): Promise<void> {
     overflow-wrap: anywhere;
   }
 
-  &__update-edit {
+  &__edit-box {
     display: flex;
     flex-direction: column;
     gap: var(--space-3);
@@ -853,6 +1090,12 @@ function removeMaintenance(id: string): Promise<void> {
       border-color: var(--color-border-focus);
       box-shadow: 0 0 0 3px var(--color-ring);
     }
+  }
+
+  &__confirm-text {
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
   }
 
   &__empty {

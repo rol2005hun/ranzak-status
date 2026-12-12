@@ -5,7 +5,8 @@ import type {
   EditIncidentUpdateInput,
   Incident,
   Maintenance,
-  UpdateIncidentInput
+  UpdateIncidentInput,
+  UpdateMaintenanceInput
 } from '../types/status.types';
 
 const TOKEN_STORAGE_KEY = 'status-admin-token';
@@ -73,6 +74,13 @@ export function useStatusAdmin() {
     });
   }
 
+  function removeUpdate(id: string, updateId: string): Promise<Incident> {
+    return $fetch<Incident>(`/api/admin/incidents/${id}/updates/${updateId}`, {
+      method: 'DELETE',
+      headers: headers()
+    });
+  }
+
   async function removeIncident(id: string): Promise<void> {
     await $fetch(`/api/admin/incidents/${id}`, { method: 'DELETE', headers: headers() });
   }
@@ -80,6 +88,14 @@ export function useStatusAdmin() {
   function createMaintenance(input: CreateMaintenanceInput): Promise<Maintenance> {
     return $fetch<Maintenance>('/api/admin/maintenances', {
       method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  function updateMaintenance(id: string, input: UpdateMaintenanceInput): Promise<Maintenance> {
+    return $fetch<Maintenance>(`/api/admin/maintenances/${id}`, {
+      method: 'PATCH',
       headers: headers(),
       body: input
     });
@@ -97,8 +113,10 @@ export function useStatusAdmin() {
     updateIncident,
     addUpdate,
     editUpdate,
+    removeUpdate,
     removeIncident,
     createMaintenance,
+    updateMaintenance,
     removeMaintenance
   };
 }

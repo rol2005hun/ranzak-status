@@ -113,7 +113,10 @@
     "editUpdate": "更新を編集",
     "titleUpdated": "タイトルを更新しました。",
     "updateEdited": "更新を保存しました。",
-    "timeline": "タイムライン"
+    "timeline": "タイムライン",
+    "confirmTitle": "Confirm deletion",
+    "confirmDeleteUpdate": "Delete this timeline update permanently?",
+    "updateDeleted": "Update deleted."
   },
   "stats": {
     "uptime": "90日間の稼働率",
@@ -162,6 +165,27 @@
     "state": {
       "scheduled": "Scheduled",
       "inProgress": "In progress"
-    }
+    },
+    "edit": "Edit maintenance",
+    "updated": "Maintenance updated."
+  },
+  "detail": {
+    "back": "All services",
+    "min": "Minimum",
+    "badgeTitle": "README status badge",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "ssl": {
+    "title": "SSL certificate",
+    "status": "Status",
+    "expires": "Expires",
+    "issuer": "Issuer",
+    "daysLeft": "{days} days left",
+    "ok": "Valid",
+    "warning": "Expiring soon",
+    "danger": "Expired or invalid",
+    "unknown": "Unknown",
+    "unavailable": "SSL certificate information is not available."
   }
 }

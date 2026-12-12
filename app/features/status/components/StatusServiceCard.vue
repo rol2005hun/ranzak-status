@@ -54,7 +54,11 @@ const metrics = computed(() => [
       </span>
       <div class="service__identity">
         <div class="service__top-line">
-          <h3 class="service__name">{{ props.service.name }}</h3>
+          <h3 class="service__name">
+            <NuxtLink :to="`/service/${props.service.id}`" class="service__name-link">
+              {{ props.service.name }}
+            </NuxtLink>
+          </h3>
           <span class="service__state">
             <span class="service__dot" aria-hidden="true" />
             <span class="service__state-label">
@@ -205,6 +209,15 @@ const metrics = computed(() => [
     text-overflow: ellipsis;
     letter-spacing: -0.01em;
     white-space: nowrap;
+  }
+
+  &__name-link {
+    text-decoration: none;
+    transition: color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-primary);
+    }
   }
 
   &__url {

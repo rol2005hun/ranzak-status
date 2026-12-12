@@ -121,7 +121,9 @@ export interface CreateIncidentInput {
 }
 
 export interface UpdateIncidentInput {
-  title: string;
+  title?: string;
+  severity?: IncidentSeverity;
+  serviceId?: string;
 }
 
 export interface AddIncidentUpdateInput {
@@ -140,4 +142,27 @@ export interface CreateMaintenanceInput {
   message: string;
   startedAt: string;
   endsAt: string;
+}
+
+export interface UpdateMaintenanceInput {
+  serviceId: string;
+  title: string;
+  message: string;
+  startedAt: string;
+  endsAt: string;
+}
+
+export interface SslInfo {
+  valid: boolean;
+  issuer: string | null;
+  validTo: string;
+  daysRemaining: number;
+}
+
+export interface ServiceDetailPayload {
+  service: ServiceSummary;
+  minLatencyMs: number | null;
+  ssl: SslInfo | null;
+  incidents: Incident[];
+  maintenances: Maintenance[];
 }

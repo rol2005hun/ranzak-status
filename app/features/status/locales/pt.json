@@ -113,7 +113,10 @@
     "editUpdate": "Editar atualização",
     "titleUpdated": "Título atualizado.",
     "updateEdited": "Atualização salva.",
-    "timeline": "Linha do tempo"
+    "timeline": "Linha do tempo",
+    "confirmTitle": "Confirm deletion",
+    "confirmDeleteUpdate": "Delete this timeline update permanently?",
+    "updateDeleted": "Update deleted."
   },
   "stats": {
     "uptime": "Disponibilidade em 90 dias",
@@ -162,6 +165,27 @@
     "state": {
       "scheduled": "Scheduled",
       "inProgress": "In progress"
-    }
+    },
+    "edit": "Edit maintenance",
+    "updated": "Maintenance updated."
+  },
+  "detail": {
+    "back": "All services",
+    "min": "Minimum",
+    "badgeTitle": "README status badge",
+    "copy": "Copy",
+    "copied": "Copied"
+  },
+  "ssl": {
+    "title": "SSL certificate",
+    "status": "Status",
+    "expires": "Expires",
+    "issuer": "Issuer",
+    "daysLeft": "{days} days left",
+    "ok": "Valid",
+    "warning": "Expiring soon",
+    "danger": "Expired or invalid",
+    "unknown": "Unknown",
+    "unavailable": "SSL certificate information is not available."
   }
 }

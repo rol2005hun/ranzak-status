@@ -14,7 +14,9 @@ export default defineEventHandler(async (event) => {
   if (!incident) {
     throw createError({ statusCode: 404, statusMessage: 'Incident not found' });
   }
-  incident.title = parsed.data.title;
+  if (parsed.data.title !== undefined) incident.title = parsed.data.title;
+  if (parsed.data.severity !== undefined) incident.severity = parsed.data.severity;
+  if (parsed.data.serviceId !== undefined) incident.serviceId = parsed.data.serviceId;
   await writeIncidents(incidents);
   return incident;
 });

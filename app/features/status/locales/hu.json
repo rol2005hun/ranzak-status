@@ -113,7 +113,10 @@
     "editUpdate": "Bejegyzés szerkesztése",
     "titleUpdated": "A cím frissítve.",
     "updateEdited": "A bejegyzés mentve.",
-    "timeline": "Idővonal"
+    "timeline": "Idővonal",
+    "confirmTitle": "Törlés megerősítése",
+    "confirmDeleteUpdate": "Véglegesen törli ezt a bejegyzést az idővonalból?",
+    "updateDeleted": "A bejegyzés törölve."
   },
   "stats": {
     "uptime": "90 napos rendelkezésre állás",
@@ -162,6 +165,27 @@
     "state": {
       "scheduled": "Tervezett",
       "inProgress": "Folyamatban"
-    }
+    },
+    "edit": "Karbantartás szerkesztése",
+    "updated": "A karbantartás frissítve."
+  },
+  "detail": {
+    "back": "Összes szolgáltatás",
+    "min": "Minimum",
+    "badgeTitle": "README státusz badge",
+    "copy": "Másolás",
+    "copied": "Másolva"
+  },
+  "ssl": {
+    "title": "SSL tanúsítvány",
+    "status": "Állapot",
+    "expires": "Lejárat",
+    "issuer": "Kibocsátó",
+    "daysLeft": "{days} nap van hátra",
+    "ok": "Érvényes",
+    "warning": "Hamarosan lejár",
+    "danger": "Lejárt vagy érvénytelen",
+    "unknown": "Ismeretlen",
+    "unavailable": "Nem érhető el SSL tanúsítvány információ."
   }
 }

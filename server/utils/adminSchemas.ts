@@ -12,7 +12,9 @@ export const createIncidentSchema = z.object({
 });
 
 export const updateIncidentSchema = z.object({
-  title: z.string().trim().min(3).max(120)
+  title: z.string().trim().min(3).max(120).optional(),
+  severity: z.enum(['degraded', 'outage']).optional(),
+  serviceId: z.enum(serviceIds).optional()
 });
 
 export const addUpdateSchema = z.object({
@@ -33,3 +35,5 @@ export const createMaintenanceSchema = z
   .refine((data) => new Date(data.endsAt).getTime() > new Date(data.startedAt).getTime(), {
     message: 'endsAt must be after startedAt'
   });
+
+export const updateMaintenanceSchema = createMaintenanceSchema;

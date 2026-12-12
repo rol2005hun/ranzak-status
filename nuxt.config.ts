@@ -126,7 +126,11 @@ export default defineNuxtConfig({
         'ph:wallet',
         'ph:magnifying-glass',
         'ph:wrench',
-        'ph:calendar-blank'
+        'ph:calendar-blank',
+        'ph:arrow-left',
+        'ph:lock',
+        'ph:copy',
+        'ph:check'
       ]
     }
   },
