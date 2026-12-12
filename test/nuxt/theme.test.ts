@@ -93,7 +93,7 @@ describe('Theme Feature', () => {
       } = useTheme();
       expect(themeId.value).toBe('dark');
       expect(customColor.value).toBeNull();
-      expect(themes.length).toBe(4);
+      expect(themes.length).toBe(8);
 
       setTheme('dark');
       expect(themeId.value).toBe('dark');

@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev ステータス",
+  "pageTitle": "システムステータス",
+  "nav": {
+    "status": "ステータス",
+    "admin": "管理",
+    "theme": "テーマ"
+  },
+  "overall": {
+    "operational": "すべてのシステムが正常に稼働しています",
+    "degraded": "一部のシステムでパフォーマンスが低下しています",
+    "outage": "障害が発生しています",
+    "unknown": "データを収集中…"
+  },
+  "overallHint": {
+    "operational": "すべてのサービスが正常に応答しています。",
+    "degraded": "一部のサービスが低速、または一部利用できない状態です。",
+    "outage": "現在、少なくとも1つのサービスに接続できません。",
+    "unknown": "最初のチェックを実行中です。"
+  },
+  "state": {
+    "operational": "正常稼働",
+    "degraded": "パフォーマンス低下",
+    "outage": "障害",
+    "unknown": "データなし"
+  },
+  "service": {
+    "uptime": "稼働率 {value}%",
+    "noUptime": "稼働率データなし",
+    "latency": "{value} ms",
+    "noLatency": "該当なし",
+    "lastChecked": "確認日時 {time}",
+    "history": "過去90日間",
+    "today": "今日",
+    "visit": "{name} を開く",
+    "dayTooltipUp": "{date} · 稼働率 {uptime}%",
+    "dayTooltipDown": "{date} · 稼働率 {uptime}% · 停止 {minutes} 分",
+    "dayTooltipEmpty": "{date} · データなし",
+    "lastIncident": "最終インシデント {date}",
+    "noIncidents": "記録されたインシデントはありません"
+  },
+  "incidents": {
+    "title": "インシデント",
+    "activeTitle": "発生中のインシデント",
+    "historyTitle": "過去のインシデント",
+    "none": "過去90日間にインシデントはありません。",
+    "ongoing": "継続中",
+    "resolved": "解決済み",
+    "started": "開始",
+    "endedAt": "終了",
+    "duration": "継続時間",
+    "automatic": "自動検出",
+    "manual": "チームによる投稿",
+    "severity": {
+      "degraded": "パフォーマンス低下",
+      "outage": "障害"
+    },
+    "phase": {
+      "investigating": "調査中",
+      "identified": "原因特定済み",
+      "monitoring": "監視中",
+      "resolved": "解決済み"
+    },
+    "latestPhase": "最新のフェーズ",
+    "showAll": "{count} 件すべて表示",
+    "showLess": "表示を減らす",
+    "autoTitle": "{service} に接続できません",
+    "autoDetected": "自動監視により {count} 回連続でチェックが失敗しました（{reason}）。",
+    "autoResolved": "サービスは再び正常に応答しています。"
+  },
+  "time": {
+    "justNow": "たった今",
+    "durationMinutes": "{count} 分",
+    "durationHours": "{hours} 時間 {minutes} 分",
+    "durationDays": "{days} 日 {hours} 時間",
+    "durationSeconds": "1分未満"
+  },
+  "footer": {
+    "refreshing": "30秒ごとに自動更新されます",
+    "generated": "最終更新 {time}"
+  },
+  "admin": {
+    "title": "インシデント管理",
+    "subtitle": "ステータスページの訪問者に表示される更新情報を投稿します。",
+    "lockHint": "インシデントの公開や更新の投稿を行うには、管理者トークンを入力してください。",
+    "tokenLabel": "管理者トークン",
+    "tokenPlaceholder": "トークンを貼り付け",
+    "signIn": "ロック解除",
+    "signOut": "ロック",
+    "invalidToken": "このトークンは受け付けられませんでした。",
+    "notConfigured": "サーバーに管理者トークンが設定されていません。NUXT_ADMIN_TOKEN を設定してください。",
+    "newIncident": "インシデントを作成",
+    "service": "サービス",
+    "severity": "重大度",
+    "incidentTitle": "タイトル",
+    "message": "メッセージ",
+    "messagePlaceholder": "何が起きていて、ユーザーは何を知る必要がありますか？",
+    "create": "インシデントを公開",
+    "created": "インシデントを公開しました。",
+    "addUpdate": "更新を投稿",
+    "phase": "フェーズ",
+    "updateMessage": "更新メッセージ",
+    "updatePosted": "更新を投稿しました。",
+    "delete": "削除",
+    "deleted": "インシデントを削除しました。",
+    "confirmDelete": "このインシデントを完全に削除しますか？",
+    "empty": "インシデントはまだありません。",
+    "failed": "問題が発生しました。もう一度お試しください。"
+  },
+  "stats": {
+    "uptime": "90日間の稼働率",
+    "response": "平均応答時間",
+    "incidents": "インシデント (90日)",
+    "nextCheck": "チェック",
+    "every": "{seconds}秒ごと"
+  },
+  "metrics": {
+    "response": "応答時間",
+    "average": "平均",
+    "peak": "ピーク",
+    "http": "HTTP",
+    "days7": "7日間",
+    "days30": "30日間",
+    "days90": "90日間",
+    "lastHour": "応答時間（過去1時間）"
+  },
+  "themes": {
+    "dark": "ダーク",
+    "default": "ライト",
+    "ocean": "オーシャン",
+    "rose": "ローズ",
+    "forest": "フォレスト",
+    "sunset": "サンセット",
+    "midnight": "ミッドナイト",
+    "nord": "ノルド"
+  }
+}

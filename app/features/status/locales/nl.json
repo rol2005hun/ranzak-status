@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev status",
+  "pageTitle": "Systeemstatus",
+  "nav": {
+    "status": "Status",
+    "admin": "Beheren",
+    "theme": "Thema"
+  },
+  "overall": {
+    "operational": "Alle systemen operationeel",
+    "degraded": "Sommige systemen presteren verminderd",
+    "outage": "Er is een storing",
+    "unknown": "Gegevens verzamelen…"
+  },
+  "overallHint": {
+    "operational": "Alle diensten reageren normaal.",
+    "degraded": "Sommige diensten zijn traag of gedeeltelijk niet beschikbaar.",
+    "outage": "Minstens één dienst is momenteel onbereikbaar.",
+    "unknown": "De eerste controles worden nog uitgevoerd."
+  },
+  "state": {
+    "operational": "Operationeel",
+    "degraded": "Verminderd",
+    "outage": "Storing",
+    "unknown": "Geen gegevens"
+  },
+  "service": {
+    "uptime": "{value}% uptime",
+    "noUptime": "Nog geen uptime",
+    "latency": "{value} ms",
+    "noLatency": "n.v.t.",
+    "lastChecked": "Gecontroleerd {time}",
+    "history": "Laatste 90 dagen",
+    "today": "Vandaag",
+    "visit": "{name} openen",
+    "dayTooltipUp": "{date} · {uptime}% uptime",
+    "dayTooltipDown": "{date} · {uptime}% uptime · {minutes} min onbereikbaar",
+    "dayTooltipEmpty": "{date} · geen gegevens",
+    "lastIncident": "Laatste incident {date}",
+    "noIncidents": "Geen incidenten geregistreerd"
+  },
+  "incidents": {
+    "title": "Incidenten",
+    "activeTitle": "Actieve incidenten",
+    "historyTitle": "Eerdere incidenten",
+    "none": "Geen incidenten in de afgelopen 90 dagen.",
+    "ongoing": "Lopend",
+    "resolved": "Opgelost",
+    "started": "Begonnen",
+    "endedAt": "Beëindigd",
+    "duration": "Duur",
+    "automatic": "Automatisch gedetecteerd",
+    "manual": "Geplaatst door het team",
+    "severity": {
+      "degraded": "Verminderd",
+      "outage": "Storing"
+    },
+    "phase": {
+      "investigating": "In onderzoek",
+      "identified": "Geïdentificeerd",
+      "monitoring": "Bewaking",
+      "resolved": "Opgelost"
+    },
+    "latestPhase": "Laatste fase",
+    "showAll": "Alle {count} tonen",
+    "showLess": "Minder tonen",
+    "autoTitle": "{service} is niet bereikbaar",
+    "autoDetected": "Automatische monitoring heeft {count} opeenvolgende mislukte controles gedetecteerd ({reason}).",
+    "autoResolved": "De service reageert weer normaal."
+  },
+  "time": {
+    "justNow": "zojuist",
+    "durationMinutes": "{count} min",
+    "durationHours": "{hours} u {minutes} min",
+    "durationDays": "{days} d {hours} u",
+    "durationSeconds": "minder dan een minuut"
+  },
+  "footer": {
+    "refreshing": "Wordt elke 30 seconden automatisch bijgewerkt",
+    "generated": "Laatst bijgewerkt {time}"
+  },
+  "admin": {
+    "title": "Incidenten beheren",
+    "subtitle": "Plaats updates die bezoekers op de statuspagina te zien krijgen.",
+    "lockHint": "Voer je beheerderstoken in om incidenten te publiceren en updates te plaatsen.",
+    "tokenLabel": "Beheerderstoken",
+    "tokenPlaceholder": "Plak je token",
+    "signIn": "Ontgrendelen",
+    "signOut": "Vergrendelen",
+    "invalidToken": "Dat token is niet geaccepteerd.",
+    "notConfigured": "Op de server is geen beheerderstoken geconfigureerd. Stel NUXT_ADMIN_TOKEN in.",
+    "newIncident": "Incident aanmaken",
+    "service": "Dienst",
+    "severity": "Ernst",
+    "incidentTitle": "Titel",
+    "message": "Bericht",
+    "messagePlaceholder": "Wat is er aan de hand en wat moeten gebruikers weten?",
+    "create": "Incident publiceren",
+    "created": "Incident gepubliceerd.",
+    "addUpdate": "Update plaatsen",
+    "phase": "Fase",
+    "updateMessage": "Updatebericht",
+    "updatePosted": "Update geplaatst.",
+    "delete": "Verwijderen",
+    "deleted": "Incident verwijderd.",
+    "confirmDelete": "Dit incident definitief verwijderen?",
+    "empty": "Nog geen incidenten.",
+    "failed": "Er is iets misgegaan. Probeer het opnieuw."
+  },
+  "stats": {
+    "uptime": "Uptime over 90 dagen",
+    "response": "Gem. reactietijd",
+    "incidents": "Incidenten (90d)",
+    "nextCheck": "Controles",
+    "every": "elke {seconds}s"
+  },
+  "metrics": {
+    "response": "Reactietijd",
+    "average": "Gemiddeld",
+    "peak": "Piek",
+    "http": "HTTP",
+    "days7": "7 dagen",
+    "days30": "30 dagen",
+    "days90": "90 dagen",
+    "lastHour": "Reactietijd, laatste uur"
+  },
+  "themes": {
+    "dark": "Donker",
+    "default": "Licht",
+    "ocean": "Oceaan",
+    "rose": "Roze",
+    "forest": "Bos",
+    "sunset": "Zonsondergang",
+    "midnight": "Middernacht",
+    "nord": "Nord"
+  }
+}

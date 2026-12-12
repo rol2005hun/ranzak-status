@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev állapot",
+  "pageTitle": "Rendszerállapot",
+  "nav": {
+    "status": "Állapot",
+    "admin": "Kezelés",
+    "theme": "Téma"
+  },
+  "overall": {
+    "operational": "Minden rendszer működik",
+    "degraded": "Egyes rendszerek teljesítménye romlott",
+    "outage": "Szolgáltatáskiesést tapasztalunk",
+    "unknown": "Adatok gyűjtése…"
+  },
+  "overallHint": {
+    "operational": "Minden szolgáltatás normálisan válaszol.",
+    "degraded": "Egyes szolgáltatások lassúak vagy részlegesen elérhetetlenek.",
+    "outage": "Legalább egy szolgáltatás jelenleg nem érhető el.",
+    "unknown": "Az első ellenőrzések még futnak."
+  },
+  "state": {
+    "operational": "Működik",
+    "degraded": "Teljesítménycsökkenés",
+    "outage": "Kiesés",
+    "unknown": "Nincs adat"
+  },
+  "service": {
+    "uptime": "{value}% rendelkezésre állás",
+    "noUptime": "Még nincs rendelkezésre állási adat",
+    "latency": "{value} ms",
+    "noLatency": "n/a",
+    "lastChecked": "Ellenőrizve: {time}",
+    "history": "Elmúlt 90 nap",
+    "today": "Ma",
+    "visit": "{name} megnyitása",
+    "dayTooltipUp": "{date} · {uptime}% rendelkezésre állás",
+    "dayTooltipDown": "{date} · {uptime}% rendelkezésre állás · {minutes} perc kiesés",
+    "dayTooltipEmpty": "{date} · nincs adat",
+    "lastIncident": "Utolsó incidens: {date}",
+    "noIncidents": "Nincs rögzített incidens"
+  },
+  "incidents": {
+    "title": "Incidensek",
+    "activeTitle": "Aktív incidensek",
+    "historyTitle": "Korábbi incidensek",
+    "none": "Nincs incidens az elmúlt 90 napban.",
+    "ongoing": "Folyamatban",
+    "resolved": "Megoldva",
+    "started": "Kezdete",
+    "endedAt": "Vége",
+    "duration": "Időtartam",
+    "automatic": "Automatikusan észlelve",
+    "manual": "A csapat tette közzé",
+    "severity": {
+      "degraded": "Teljesítménycsökkenés",
+      "outage": "Kiesés"
+    },
+    "phase": {
+      "investigating": "Vizsgálat",
+      "identified": "Azonosítva",
+      "monitoring": "Megfigyelés",
+      "resolved": "Megoldva"
+    },
+    "latestPhase": "Legutóbbi fázis",
+    "showAll": "Mind a(z) {count} megjelenítése",
+    "showLess": "Kevesebb megjelenítése",
+    "autoTitle": "{service} nem elérhető",
+    "autoDetected": "Az automatikus figyelés {count} egymást követő sikertelen ellenőrzést észlelt ({reason}).",
+    "autoResolved": "A szolgáltatás újra megfelelően válaszol."
+  },
+  "time": {
+    "justNow": "épp most",
+    "durationMinutes": "{count} perc",
+    "durationHours": "{hours} ó {minutes} perc",
+    "durationDays": "{days} n {hours} ó",
+    "durationSeconds": "egy percnél kevesebb"
+  },
+  "footer": {
+    "refreshing": "30 másodpercenként automatikusan frissül",
+    "generated": "Utolsó frissítés: {time}"
+  },
+  "admin": {
+    "title": "Incidensek kezelése",
+    "subtitle": "Tegyen közzé frissítéseket, amelyeket a látogatók az állapotoldalon látnak.",
+    "lockHint": "Adja meg az admin tokent az incidensek közzétételéhez és a frissítések küldéséhez.",
+    "tokenLabel": "Admin token",
+    "tokenPlaceholder": "Illessze be a tokent",
+    "signIn": "Feloldás",
+    "signOut": "Zárolás",
+    "invalidToken": "A token nem fogadható el.",
+    "notConfigured": "A szerveren nincs admin token beállítva. Állítsa be a NUXT_ADMIN_TOKEN értékét.",
+    "newIncident": "Incidens létrehozása",
+    "service": "Szolgáltatás",
+    "severity": "Súlyosság",
+    "incidentTitle": "Cím",
+    "message": "Üzenet",
+    "messagePlaceholder": "Mi történik, és mit kell tudniuk a felhasználóknak?",
+    "create": "Incidens közzététele",
+    "created": "Az incidens közzétéve.",
+    "addUpdate": "Frissítés közzététele",
+    "phase": "Fázis",
+    "updateMessage": "Frissítés üzenete",
+    "updatePosted": "A frissítés közzétéve.",
+    "delete": "Törlés",
+    "deleted": "Az incidens törölve.",
+    "confirmDelete": "Véglegesen törli ezt az incidenst?",
+    "empty": "Még nincs incidens.",
+    "failed": "Valami hiba történt. Kérjük, próbálja újra."
+  },
+  "stats": {
+    "uptime": "90 napos rendelkezésre állás",
+    "response": "Átl. válaszidő",
+    "incidents": "Incidensek (90 nap)",
+    "nextCheck": "Ellenőrzések",
+    "every": "{seconds} mp-enként"
+  },
+  "metrics": {
+    "response": "Válaszidő",
+    "average": "Átlag",
+    "peak": "Csúcs",
+    "http": "HTTP",
+    "days7": "7 nap",
+    "days30": "30 nap",
+    "days90": "90 nap",
+    "lastHour": "Válaszidő, elmúlt óra"
+  },
+  "themes": {
+    "dark": "Sötét",
+    "default": "Világos",
+    "ocean": "Óceán",
+    "rose": "Rózsa",
+    "forest": "Erdő",
+    "sunset": "Naplemente",
+    "midnight": "Éjfél",
+    "nord": "Nord"
+  }
+}

@@ -21,7 +21,7 @@ export default defineNuxtPlugin(() => {
 
   useHead({
     htmlAttrs: {
-      'data-theme': themeStore.themeId
+      'data-theme': computed(() => themeStore.themeId)
     }
   });
 });

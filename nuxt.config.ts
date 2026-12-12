@@ -3,7 +3,7 @@ export default defineNuxtConfig({
 
   app: {
     head: {
-      titleTemplate: '%s | Nuxt Boilerplate'
+      titleTemplate: '%s | ranzak.dev status'
     }
   },
 
@@ -34,9 +34,29 @@ export default defineNuxtConfig({
   ],
 
   site: {
-    url: 'https://example.com',
-    name: 'Nuxt Boilerplate',
-    description: 'A scalable Nuxt boilerplate.'
+    url: 'https://status.ranzak.dev',
+    name: 'ranzak.dev status',
+    description: 'Live status and incident history for Kord, Konnect and Kube.'
+  },
+
+  runtimeConfig: {
+    adminToken: '',
+    mongodbUri: '',
+    cronSecret: ''
+  },
+
+  nitro: {
+    storage: {
+      status: { driver: 'fs', base: './.data/status' }
+    }
+  },
+
+  fonts: {
+    families: [
+      { name: 'Inter', provider: 'google' },
+      { name: 'Space Grotesk', provider: 'google' },
+      { name: 'JetBrains Mono', provider: 'google' }
+    ]
   },
 
   routeRules: {
@@ -55,6 +75,44 @@ export default defineNuxtConfig({
 
   ogImage: {
     enabled: false
+  },
+
+  icon: {
+    clientBundle: {
+      scan: true,
+      icons: [
+        'ph:check-bold',
+        'ph:warning-bold',
+        'ph:lightning-slash-bold',
+        'ph:circle-notch-bold',
+        'ph:compass-tool',
+        'ph:plugs-connected',
+        'ph:cube',
+        'ph:arrow-up-right',
+        'ph:warning-circle',
+        'ph:pulse-bold',
+        'ph:moon-fill',
+        'ph:sun-fill',
+        'ph:waves-fill',
+        'ph:flower-lotus-fill',
+        'ph:tree-evergreen-fill',
+        'ph:sun-horizon-fill',
+        'ph:moon-stars-fill',
+        'ph:snowflake-fill',
+        'ph:palette',
+        'ph:caret-down',
+        'ph:translate',
+        'ph:seal-check',
+        'ph:lightning-slash',
+        'ph:warning',
+        'ph:shield-check-bold',
+        'ph:lock-key-open',
+        'ph:lock-key',
+        'ph:megaphone',
+        'ph:trash',
+        'ph:paper-plane-tilt'
+      ]
+    }
   },
 
   hints: {
@@ -77,7 +135,27 @@ export default defineNuxtConfig({
 
   i18n: {
     defaultLocale: 'en',
-    locales: [{ code: 'en', name: 'English' }],
+    locales: [
+      { code: 'en', name: 'English', language: 'en-US' },
+      { code: 'de', name: 'Deutsch', language: 'de-DE' },
+      { code: 'it', name: 'Italiano', language: 'it-IT' },
+      { code: 'hu', name: 'Magyar', language: 'hu-HU' },
+      { code: 'zh', name: '中文', language: 'zh-CN' },
+      { code: 'ja', name: '日本語', language: 'ja-JP' },
+      { code: 'ru', name: 'Русский', language: 'ru-RU' },
+      { code: 'es', name: 'Español', language: 'es-ES' },
+      { code: 'fr', name: 'Français', language: 'fr-FR' },
+      { code: 'pt', name: 'Português', language: 'pt-BR' },
+      { code: 'ko', name: '한국어', language: 'ko-KR' },
+      { code: 'tr', name: 'Türkçe', language: 'tr-TR' },
+      { code: 'pl', name: 'Polski', language: 'pl-PL' },
+      { code: 'nl', name: 'Nederlands', language: 'nl-NL' }
+    ],
+    detectBrowserLanguage: {
+      useCookie: true,
+      cookieKey: 'i18n_locale',
+      fallbackLocale: 'en'
+    },
     strategy: 'no_prefix'
   },
 
@@ -108,7 +186,8 @@ export default defineNuxtConfig({
       if (config.css && 'devSourcemap' in config.css) {
         const cssSourcemap = config.css.devSourcemap;
         delete config.css.devSourcemap;
-        const currentSourcemap = typeof config.dev?.sourcemap === 'object' ? config.dev.sourcemap : {};
+        const currentSourcemap =
+          typeof config.dev?.sourcemap === 'object' ? config.dev.sourcemap : {};
         Object.assign(config, {
           dev: {
             ...config.dev,

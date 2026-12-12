@@ -6,6 +6,7 @@
     "build": "nuxt build",
     "dev": "nuxt dev",
     "generate": "nuxt generate",
+    "monitor": "tsx scripts/monitor.ts",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "eslint:check": "eslint .",
@@ -28,6 +29,7 @@
   "dependencies": {
     "@pinia/colada": "^2.0.3",
     "@unhead/vue": "^3.5.5",
+    "mongodb": "^7.10.0",
     "nuxt": "^4.7.1",
     "pinia": "^4.1.0",
     "pinia-orm": "^2.0.0",

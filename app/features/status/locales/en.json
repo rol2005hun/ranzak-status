@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev status",
+  "pageTitle": "System status",
+  "nav": {
+    "status": "Status",
+    "admin": "Manage",
+    "theme": "Theme"
+  },
+  "overall": {
+    "operational": "All systems operational",
+    "degraded": "Some systems are degraded",
+    "outage": "We are experiencing an outage",
+    "unknown": "Gathering data…"
+  },
+  "overallHint": {
+    "operational": "Every service is responding normally.",
+    "degraded": "Some services are slow or partially unavailable.",
+    "outage": "At least one service is currently unreachable.",
+    "unknown": "The first checks are still running."
+  },
+  "state": {
+    "operational": "Operational",
+    "degraded": "Degraded",
+    "outage": "Outage",
+    "unknown": "No data"
+  },
+  "service": {
+    "uptime": "{value}% uptime",
+    "noUptime": "No uptime yet",
+    "latency": "{value} ms",
+    "noLatency": "n/a",
+    "lastChecked": "Checked {time}",
+    "history": "Last 90 days",
+    "today": "Today",
+    "visit": "Open {name}",
+    "dayTooltipUp": "{date} · {uptime}% uptime",
+    "dayTooltipDown": "{date} · {uptime}% uptime · {minutes} min down",
+    "dayTooltipEmpty": "{date} · no data",
+    "lastIncident": "Last incident {date}",
+    "noIncidents": "No incidents recorded"
+  },
+  "incidents": {
+    "title": "Incidents",
+    "activeTitle": "Active incidents",
+    "historyTitle": "Past incidents",
+    "none": "No incidents in the last 90 days.",
+    "ongoing": "Ongoing",
+    "resolved": "Resolved",
+    "started": "Started",
+    "endedAt": "Ended",
+    "duration": "Duration",
+    "automatic": "Detected automatically",
+    "manual": "Posted by the team",
+    "severity": {
+      "degraded": "Degraded",
+      "outage": "Outage"
+    },
+    "phase": {
+      "investigating": "Investigating",
+      "identified": "Identified",
+      "monitoring": "Monitoring",
+      "resolved": "Resolved"
+    },
+    "latestPhase": "Latest phase",
+    "showAll": "Show all {count}",
+    "showLess": "Show less",
+    "autoTitle": "{service} is unreachable",
+    "autoDetected": "Automatic monitoring detected {count} consecutive failed checks ({reason}).",
+    "autoResolved": "The service is responding normally again."
+  },
+  "time": {
+    "justNow": "just now",
+    "durationMinutes": "{count} min",
+    "durationHours": "{hours} h {minutes} min",
+    "durationDays": "{days} d {hours} h",
+    "durationSeconds": "under a minute"
+  },
+  "footer": {
+    "refreshing": "Updates automatically every 30 seconds",
+    "generated": "Last update {time}"
+  },
+  "admin": {
+    "title": "Manage incidents",
+    "subtitle": "Post updates that visitors will see on the status page.",
+    "lockHint": "Enter your admin token to publish incidents and post updates.",
+    "tokenLabel": "Admin token",
+    "tokenPlaceholder": "Paste your token",
+    "signIn": "Unlock",
+    "signOut": "Lock",
+    "invalidToken": "That token was not accepted.",
+    "notConfigured": "The server has no admin token configured. Set NUXT_ADMIN_TOKEN.",
+    "newIncident": "Create incident",
+    "service": "Service",
+    "severity": "Severity",
+    "incidentTitle": "Title",
+    "message": "Message",
+    "messagePlaceholder": "What is happening, and what do users need to know?",
+    "create": "Publish incident",
+    "created": "Incident published.",
+    "addUpdate": "Post update",
+    "phase": "Phase",
+    "updateMessage": "Update message",
+    "updatePosted": "Update posted.",
+    "delete": "Delete",
+    "deleted": "Incident deleted.",
+    "confirmDelete": "Delete this incident permanently?",
+    "empty": "No incidents yet.",
+    "failed": "Something went wrong. Please try again."
+  },
+  "stats": {
+    "uptime": "90-day uptime",
+    "response": "Avg. response",
+    "incidents": "Incidents (90d)",
+    "nextCheck": "Checks",
+    "every": "every {seconds}s"
+  },
+  "metrics": {
+    "response": "Response",
+    "average": "Average",
+    "peak": "Peak",
+    "http": "HTTP",
+    "days7": "7 days",
+    "days30": "30 days",
+    "days90": "90 days",
+    "lastHour": "Response time, last hour"
+  },
+  "themes": {
+    "dark": "Dark",
+    "default": "Light",
+    "ocean": "Ocean",
+    "rose": "Rose",
+    "forest": "Forest",
+    "sunset": "Sunset",
+    "midnight": "Midnight",
+    "nord": "Nord"
+  }
+}

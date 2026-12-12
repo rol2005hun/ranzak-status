@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev 状态",
+  "pageTitle": "系统状态",
+  "nav": {
+    "status": "状态",
+    "admin": "管理",
+    "theme": "主题"
+  },
+  "overall": {
+    "operational": "所有系统运行正常",
+    "degraded": "部分系统性能下降",
+    "outage": "我们正在经历服务中断",
+    "unknown": "正在收集数据…"
+  },
+  "overallHint": {
+    "operational": "所有服务均响应正常。",
+    "degraded": "部分服务速度较慢或部分不可用。",
+    "outage": "至少有一项服务当前无法访问。",
+    "unknown": "首次检查仍在进行中。"
+  },
+  "state": {
+    "operational": "运行正常",
+    "degraded": "性能下降",
+    "outage": "服务中断",
+    "unknown": "无数据"
+  },
+  "service": {
+    "uptime": "{value}% 正常运行时间",
+    "noUptime": "暂无正常运行时间",
+    "latency": "{value} ms",
+    "noLatency": "暂无",
+    "lastChecked": "检查于 {time}",
+    "history": "最近 90 天",
+    "today": "今天",
+    "visit": "打开 {name}",
+    "dayTooltipUp": "{date} · {uptime}% 正常运行时间",
+    "dayTooltipDown": "{date} · {uptime}% 正常运行时间 · 停机 {minutes} 分钟",
+    "dayTooltipEmpty": "{date} · 无数据",
+    "lastIncident": "最近一次事件 {date}",
+    "noIncidents": "无事件记录"
+  },
+  "incidents": {
+    "title": "事件",
+    "activeTitle": "进行中的事件",
+    "historyTitle": "历史事件",
+    "none": "最近 90 天内没有事件。",
+    "ongoing": "进行中",
+    "resolved": "已解决",
+    "started": "开始时间",
+    "endedAt": "结束时间",
+    "duration": "持续时间",
+    "automatic": "自动检测",
+    "manual": "由团队发布",
+    "severity": {
+      "degraded": "性能下降",
+      "outage": "服务中断"
+    },
+    "phase": {
+      "investigating": "调查中",
+      "identified": "已确认原因",
+      "monitoring": "监控中",
+      "resolved": "已解决"
+    },
+    "latestPhase": "最新阶段",
+    "showAll": "显示全部 {count} 项",
+    "showLess": "收起",
+    "autoTitle": "{service} 无法访问",
+    "autoDetected": "自动监控检测到连续 {count} 次检查失败（{reason}）。",
+    "autoResolved": "服务已恢复正常响应。"
+  },
+  "time": {
+    "justNow": "刚刚",
+    "durationMinutes": "{count} 分钟",
+    "durationHours": "{hours} 小时 {minutes} 分钟",
+    "durationDays": "{days} 天 {hours} 小时",
+    "durationSeconds": "不到一分钟"
+  },
+  "footer": {
+    "refreshing": "每 30 秒自动更新",
+    "generated": "最后更新 {time}"
+  },
+  "admin": {
+    "title": "管理事件",
+    "subtitle": "发布更新，访客将在状态页面上看到。",
+    "lockHint": "请输入管理员令牌以发布事件和更新。",
+    "tokenLabel": "管理员令牌",
+    "tokenPlaceholder": "粘贴您的令牌",
+    "signIn": "解锁",
+    "signOut": "锁定",
+    "invalidToken": "该令牌未被接受。",
+    "notConfigured": "服务器未配置管理员令牌。请设置 NUXT_ADMIN_TOKEN。",
+    "newIncident": "创建事件",
+    "service": "服务",
+    "severity": "严重程度",
+    "incidentTitle": "标题",
+    "message": "消息",
+    "messagePlaceholder": "发生了什么？用户需要了解什么？",
+    "create": "发布事件",
+    "created": "事件已发布。",
+    "addUpdate": "发布更新",
+    "phase": "阶段",
+    "updateMessage": "更新消息",
+    "updatePosted": "更新已发布。",
+    "delete": "删除",
+    "deleted": "事件已删除。",
+    "confirmDelete": "确定永久删除此事件吗？",
+    "empty": "暂无事件。",
+    "failed": "出了点问题，请重试。"
+  },
+  "stats": {
+    "uptime": "90 天正常运行时间",
+    "response": "平均响应",
+    "incidents": "事件（90 天）",
+    "nextCheck": "检查",
+    "every": "每 {seconds} 秒"
+  },
+  "metrics": {
+    "response": "响应",
+    "average": "平均",
+    "peak": "峰值",
+    "http": "HTTP",
+    "days7": "7 天",
+    "days30": "30 天",
+    "days90": "90 天",
+    "lastHour": "响应时间，最近一小时"
+  },
+  "themes": {
+    "dark": "深色",
+    "default": "浅色",
+    "ocean": "海洋",
+    "rose": "玫瑰",
+    "forest": "森林",
+    "sunset": "日落",
+    "midnight": "午夜",
+    "nord": "Nord"
+  }
+}

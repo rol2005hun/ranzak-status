@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev Status",
+  "pageTitle": "Systemstatus",
+  "nav": {
+    "status": "Status",
+    "admin": "Verwalten",
+    "theme": "Design"
+  },
+  "overall": {
+    "operational": "Alle Systeme betriebsbereit",
+    "degraded": "Einige Systeme sind beeinträchtigt",
+    "outage": "Es liegt eine Störung vor",
+    "unknown": "Daten werden gesammelt…"
+  },
+  "overallHint": {
+    "operational": "Alle Dienste antworten normal.",
+    "degraded": "Einige Dienste sind langsam oder teilweise nicht verfügbar.",
+    "outage": "Mindestens ein Dienst ist derzeit nicht erreichbar.",
+    "unknown": "Die ersten Prüfungen laufen noch."
+  },
+  "state": {
+    "operational": "Betriebsbereit",
+    "degraded": "Beeinträchtigt",
+    "outage": "Störung",
+    "unknown": "Keine Daten"
+  },
+  "service": {
+    "uptime": "{value} % Verfügbarkeit",
+    "noUptime": "Noch keine Verfügbarkeit",
+    "latency": "{value} ms",
+    "noLatency": "k. A.",
+    "lastChecked": "Geprüft {time}",
+    "history": "Letzte 90 Tage",
+    "today": "Heute",
+    "visit": "{name} öffnen",
+    "dayTooltipUp": "{date} · {uptime} % Verfügbarkeit",
+    "dayTooltipDown": "{date} · {uptime} % Verfügbarkeit · {minutes} Min. Ausfall",
+    "dayTooltipEmpty": "{date} · keine Daten",
+    "lastIncident": "Letzter Vorfall {date}",
+    "noIncidents": "Keine Vorfälle erfasst"
+  },
+  "incidents": {
+    "title": "Vorfälle",
+    "activeTitle": "Aktive Vorfälle",
+    "historyTitle": "Vergangene Vorfälle",
+    "none": "Keine Vorfälle in den letzten 90 Tagen.",
+    "ongoing": "Laufend",
+    "resolved": "Behoben",
+    "started": "Beginn",
+    "endedAt": "Ende",
+    "duration": "Dauer",
+    "automatic": "Automatisch erkannt",
+    "manual": "Vom Team veröffentlicht",
+    "severity": {
+      "degraded": "Beeinträchtigt",
+      "outage": "Störung"
+    },
+    "phase": {
+      "investigating": "Untersuchung",
+      "identified": "Ursache identifiziert",
+      "monitoring": "Überwachung",
+      "resolved": "Behoben"
+    },
+    "latestPhase": "Aktuelle Phase",
+    "showAll": "Alle {count} anzeigen",
+    "showLess": "Weniger anzeigen",
+    "autoTitle": "{service} ist nicht erreichbar",
+    "autoDetected": "Die automatische Überwachung hat {count} aufeinanderfolgende fehlgeschlagene Prüfungen erkannt ({reason}).",
+    "autoResolved": "Der Dienst antwortet wieder normal."
+  },
+  "time": {
+    "justNow": "gerade eben",
+    "durationMinutes": "{count} Min.",
+    "durationHours": "{hours} Std. {minutes} Min.",
+    "durationDays": "{days} T. {hours} Std.",
+    "durationSeconds": "unter einer Minute"
+  },
+  "footer": {
+    "refreshing": "Aktualisiert sich automatisch alle 30 Sekunden",
+    "generated": "Letzte Aktualisierung {time}"
+  },
+  "admin": {
+    "title": "Vorfälle verwalten",
+    "subtitle": "Veröffentlichen Sie Updates, die Besucher auf der Statusseite sehen.",
+    "lockHint": "Geben Sie Ihr Admin-Token ein, um Vorfälle und Updates zu veröffentlichen.",
+    "tokenLabel": "Admin-Token",
+    "tokenPlaceholder": "Token einfügen",
+    "signIn": "Entsperren",
+    "signOut": "Sperren",
+    "invalidToken": "Dieses Token wurde nicht akzeptiert.",
+    "notConfigured": "Auf dem Server ist kein Admin-Token konfiguriert. Setzen Sie NUXT_ADMIN_TOKEN.",
+    "newIncident": "Vorfall erstellen",
+    "service": "Dienst",
+    "severity": "Schweregrad",
+    "incidentTitle": "Titel",
+    "message": "Nachricht",
+    "messagePlaceholder": "Was passiert gerade, und was müssen Nutzer wissen?",
+    "create": "Vorfall veröffentlichen",
+    "created": "Vorfall veröffentlicht.",
+    "addUpdate": "Update veröffentlichen",
+    "phase": "Phase",
+    "updateMessage": "Update-Nachricht",
+    "updatePosted": "Update veröffentlicht.",
+    "delete": "Löschen",
+    "deleted": "Vorfall gelöscht.",
+    "confirmDelete": "Diesen Vorfall dauerhaft löschen?",
+    "empty": "Noch keine Vorfälle.",
+    "failed": "Etwas ist schiefgelaufen. Bitte versuchen Sie es erneut."
+  },
+  "stats": {
+    "uptime": "Verfügbarkeit (90 Tage)",
+    "response": "Ø Antwortzeit",
+    "incidents": "Vorfälle (90 T.)",
+    "nextCheck": "Prüfungen",
+    "every": "alle {seconds} s"
+  },
+  "metrics": {
+    "response": "Antwortzeit",
+    "average": "Durchschnitt",
+    "peak": "Spitze",
+    "http": "HTTP",
+    "days7": "7 Tage",
+    "days30": "30 Tage",
+    "days90": "90 Tage",
+    "lastHour": "Antwortzeit, letzte Stunde"
+  },
+  "themes": {
+    "dark": "Dunkel",
+    "default": "Hell",
+    "ocean": "Ozean",
+    "rose": "Rose",
+    "forest": "Wald",
+    "sunset": "Sonnenuntergang",
+    "midnight": "Mitternacht",
+    "nord": "Nord"
+  }
+}

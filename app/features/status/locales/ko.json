@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev 상태",
+  "pageTitle": "시스템 상태",
+  "nav": {
+    "status": "상태",
+    "admin": "관리",
+    "theme": "테마"
+  },
+  "overall": {
+    "operational": "모든 시스템 정상 운영 중",
+    "degraded": "일부 시스템 성능 저하",
+    "outage": "장애가 발생했습니다",
+    "unknown": "데이터 수집 중…"
+  },
+  "overallHint": {
+    "operational": "모든 서비스가 정상적으로 응답하고 있습니다.",
+    "degraded": "일부 서비스가 느리거나 부분적으로 사용할 수 없습니다.",
+    "outage": "현재 하나 이상의 서비스에 연결할 수 없습니다.",
+    "unknown": "첫 번째 점검이 아직 진행 중입니다."
+  },
+  "state": {
+    "operational": "정상",
+    "degraded": "성능 저하",
+    "outage": "장애",
+    "unknown": "데이터 없음"
+  },
+  "service": {
+    "uptime": "가동률 {value}%",
+    "noUptime": "아직 가동률 없음",
+    "latency": "{value} ms",
+    "noLatency": "해당 없음",
+    "lastChecked": "{time} 확인",
+    "history": "최근 90일",
+    "today": "오늘",
+    "visit": "{name} 열기",
+    "dayTooltipUp": "{date} · 가동률 {uptime}%",
+    "dayTooltipDown": "{date} · 가동률 {uptime}% · {minutes}분 중단",
+    "dayTooltipEmpty": "{date} · 데이터 없음",
+    "lastIncident": "마지막 인시던트 {date}",
+    "noIncidents": "기록된 인시던트 없음"
+  },
+  "incidents": {
+    "title": "인시던트",
+    "activeTitle": "진행 중인 인시던트",
+    "historyTitle": "지난 인시던트",
+    "none": "최근 90일간 인시던트가 없습니다.",
+    "ongoing": "진행 중",
+    "resolved": "해결됨",
+    "started": "시작",
+    "endedAt": "종료",
+    "duration": "지속 시간",
+    "automatic": "자동 감지됨",
+    "manual": "팀에서 게시함",
+    "severity": {
+      "degraded": "성능 저하",
+      "outage": "장애"
+    },
+    "phase": {
+      "investigating": "조사 중",
+      "identified": "원인 파악됨",
+      "monitoring": "모니터링 중",
+      "resolved": "해결됨"
+    },
+    "latestPhase": "최신 단계",
+    "showAll": "{count}개 모두 보기",
+    "showLess": "간략히 보기",
+    "autoTitle": "{service}에 연결할 수 없습니다",
+    "autoDetected": "자동 모니터링에서 연속 {count}회 검사 실패를 감지했습니다({reason}).",
+    "autoResolved": "서비스가 다시 정상적으로 응답하고 있습니다."
+  },
+  "time": {
+    "justNow": "방금",
+    "durationMinutes": "{count}분",
+    "durationHours": "{hours}시간 {minutes}분",
+    "durationDays": "{days}일 {hours}시간",
+    "durationSeconds": "1분 미만"
+  },
+  "footer": {
+    "refreshing": "30초마다 자동으로 업데이트됩니다",
+    "generated": "마지막 업데이트 {time}"
+  },
+  "admin": {
+    "title": "인시던트 관리",
+    "subtitle": "방문자가 상태 페이지에서 볼 업데이트를 게시하세요.",
+    "lockHint": "인시던트를 게시하고 업데이트를 올리려면 관리자 토큰을 입력하세요.",
+    "tokenLabel": "관리자 토큰",
+    "tokenPlaceholder": "토큰을 붙여넣으세요",
+    "signIn": "잠금 해제",
+    "signOut": "잠금",
+    "invalidToken": "토큰이 허용되지 않았습니다.",
+    "notConfigured": "서버에 관리자 토큰이 설정되어 있지 않습니다. NUXT_ADMIN_TOKEN을 설정하세요.",
+    "newIncident": "인시던트 만들기",
+    "service": "서비스",
+    "severity": "심각도",
+    "incidentTitle": "제목",
+    "message": "메시지",
+    "messagePlaceholder": "무슨 일이 일어나고 있으며, 사용자가 알아야 할 내용은 무엇인가요?",
+    "create": "인시던트 게시",
+    "created": "인시던트가 게시되었습니다.",
+    "addUpdate": "업데이트 게시",
+    "phase": "단계",
+    "updateMessage": "업데이트 메시지",
+    "updatePosted": "업데이트가 게시되었습니다.",
+    "delete": "삭제",
+    "deleted": "인시던트가 삭제되었습니다.",
+    "confirmDelete": "이 인시던트를 영구적으로 삭제하시겠습니까?",
+    "empty": "아직 인시던트가 없습니다.",
+    "failed": "문제가 발생했습니다. 다시 시도해 주세요."
+  },
+  "stats": {
+    "uptime": "90일 가동률",
+    "response": "평균 응답",
+    "incidents": "인시던트 (90일)",
+    "nextCheck": "점검",
+    "every": "{seconds}초마다"
+  },
+  "metrics": {
+    "response": "응답",
+    "average": "평균",
+    "peak": "최대",
+    "http": "HTTP",
+    "days7": "7일",
+    "days30": "30일",
+    "days90": "90일",
+    "lastHour": "응답 시간, 최근 1시간"
+  },
+  "themes": {
+    "dark": "다크",
+    "default": "라이트",
+    "ocean": "오션",
+    "rose": "로즈",
+    "forest": "포레스트",
+    "sunset": "선셋",
+    "midnight": "미드나이트",
+    "nord": "노르드"
+  }
+}

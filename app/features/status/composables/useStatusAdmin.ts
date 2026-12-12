@@ -1,0 +1,53 @@
+import type { AddIncidentUpdateInput, CreateIncidentInput, Incident } from '../types/status.types';
+
+const TOKEN_STORAGE_KEY = 'status-admin-token';
+
+export function useStatusAdmin() {
+  const token = useState<string>('status-admin-token', () => '');
+  const isUnlocked = computed(() => token.value.length > 0);
+
+  onMounted(() => {
+    const saved = sessionStorage.getItem(TOKEN_STORAGE_KEY);
+    if (saved && !token.value) token.value = saved;
+  });
+
+  function headers(): Record<string, string> {
+    return { authorization: `Bearer ${token.value}` };
+  }
+
+  async function unlock(candidate: string): Promise<void> {
+    await $fetch('/api/admin/verify', {
+      method: 'POST',
+      headers: { authorization: `Bearer ${candidate}` }
+    });
+    token.value = candidate;
+    sessionStorage.setItem(TOKEN_STORAGE_KEY, candidate);
+  }
+
+  function lock(): void {
+    token.value = '';
+    sessionStorage.removeItem(TOKEN_STORAGE_KEY);
+  }
+
+  function createIncident(input: CreateIncidentInput): Promise<Incident> {
+    return $fetch<Incident>('/api/admin/incidents', {
+      method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  function addUpdate(id: string, input: AddIncidentUpdateInput): Promise<Incident> {
+    return $fetch<Incident>(`/api/admin/incidents/${id}/updates`, {
+      method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  async function removeIncident(id: string): Promise<void> {
+    await $fetch(`/api/admin/incidents/${id}`, { method: 'DELETE', headers: headers() });
+  }
+
+  return { isUnlocked, unlock, lock, createIncident, addUpdate, removeIncident };
+}

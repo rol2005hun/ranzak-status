@@ -1,0 +1,41 @@
+[data-theme='nord'] {
+  color-scheme: dark;
+
+  --color-primary-h: 193;
+  --color-primary-s: 43%;
+  --color-primary-l: 67%;
+
+  --color-primary: hsl(var(--color-primary-h) var(--color-primary-s) var(--color-primary-l));
+  --color-primary-hover: hsl(
+    var(--color-primary-h) var(--color-primary-s) calc(var(--color-primary-l) + 8%)
+  );
+  --color-primary-foreground: #000000;
+
+  --color-bg: #2e3440;
+  --color-surface: #3b4252;
+  --color-surface-hover: #434c5e;
+  --color-surface-raised: #3b4252;
+  --color-text-primary: #eceff4;
+  --color-text-secondary: #aab4c5;
+  --color-text-disabled: #6b7689;
+  --color-border: #4c566a;
+  --color-border-focus: hsl(var(--color-primary-h) var(--color-primary-s) var(--color-primary-l));
+
+  --color-danger: #f87171;
+  --color-danger-hover: #ef4444;
+  --color-danger-foreground: #ffffff;
+  --color-danger-light: rgb(239 68 68 / 0.15);
+
+  --color-success: #4ade80;
+  --color-success-hover: #22c55e;
+  --color-success-foreground: #ffffff;
+  --color-success-light: rgb(34 197 94 / 0.15);
+
+  --color-warning: #fbbf24;
+  --color-warning-hover: #f59e0b;
+  --color-warning-foreground: #000000;
+  --color-warning-light: rgb(245 158 11 / 0.15);
+
+  --color-ring: hsl(var(--color-primary-h) var(--color-primary-s) var(--color-primary-l) / 0.4);
+  --color-overlay: rgb(0 0 0 / 0.7);
+}

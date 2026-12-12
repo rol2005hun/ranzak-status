@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev статус",
+  "pageTitle": "Состояние системы",
+  "nav": {
+    "status": "Статус",
+    "admin": "Управление",
+    "theme": "Тема"
+  },
+  "overall": {
+    "operational": "Все системы работают",
+    "degraded": "Работа некоторых систем нарушена",
+    "outage": "У нас сбой",
+    "unknown": "Сбор данных…"
+  },
+  "overallHint": {
+    "operational": "Все сервисы отвечают в штатном режиме.",
+    "degraded": "Некоторые сервисы работают медленно или частично недоступны.",
+    "outage": "Как минимум один сервис сейчас недоступен.",
+    "unknown": "Первые проверки ещё выполняются."
+  },
+  "state": {
+    "operational": "Работает",
+    "degraded": "Нарушена работа",
+    "outage": "Сбой",
+    "unknown": "Нет данных"
+  },
+  "service": {
+    "uptime": "Доступность {value}%",
+    "noUptime": "Данных о доступности пока нет",
+    "latency": "{value} ms",
+    "noLatency": "н/д",
+    "lastChecked": "Проверено {time}",
+    "history": "Последние 90 дней",
+    "today": "Сегодня",
+    "visit": "Открыть {name}",
+    "dayTooltipUp": "{date} · доступность {uptime}%",
+    "dayTooltipDown": "{date} · доступность {uptime}% · простой {minutes} мин",
+    "dayTooltipEmpty": "{date} · нет данных",
+    "lastIncident": "Последний инцидент {date}",
+    "noIncidents": "Инцидентов не зафиксировано"
+  },
+  "incidents": {
+    "title": "Инциденты",
+    "activeTitle": "Активные инциденты",
+    "historyTitle": "Прошлые инциденты",
+    "none": "За последние 90 дней инцидентов не было.",
+    "ongoing": "Продолжается",
+    "resolved": "Устранён",
+    "started": "Начало",
+    "endedAt": "Окончание",
+    "duration": "Длительность",
+    "automatic": "Обнаружен автоматически",
+    "manual": "Опубликован командой",
+    "severity": {
+      "degraded": "Нарушена работа",
+      "outage": "Сбой"
+    },
+    "phase": {
+      "investigating": "Расследование",
+      "identified": "Причина найдена",
+      "monitoring": "Наблюдение",
+      "resolved": "Устранён"
+    },
+    "latestPhase": "Текущий этап",
+    "showAll": "Показать все ({count})",
+    "showLess": "Свернуть",
+    "autoTitle": "{service} недоступен",
+    "autoDetected": "Автоматический мониторинг обнаружил {count} неудачных проверок подряд ({reason}).",
+    "autoResolved": "Сервис снова отвечает нормально."
+  },
+  "time": {
+    "justNow": "только что",
+    "durationMinutes": "{count} мин",
+    "durationHours": "{hours} ч {minutes} мин",
+    "durationDays": "{days} д {hours} ч",
+    "durationSeconds": "менее минуты"
+  },
+  "footer": {
+    "refreshing": "Автоматическое обновление каждые 30 секунд",
+    "generated": "Последнее обновление {time}"
+  },
+  "admin": {
+    "title": "Управление инцидентами",
+    "subtitle": "Публикуйте обновления, которые увидят посетители на странице статуса.",
+    "lockHint": "Введите токен администратора, чтобы публиковать инциденты и обновления.",
+    "tokenLabel": "Токен администратора",
+    "tokenPlaceholder": "Вставьте токен",
+    "signIn": "Разблокировать",
+    "signOut": "Заблокировать",
+    "invalidToken": "Токен не принят.",
+    "notConfigured": "На сервере не настроен токен администратора. Задайте NUXT_ADMIN_TOKEN.",
+    "newIncident": "Создать инцидент",
+    "service": "Сервис",
+    "severity": "Серьёзность",
+    "incidentTitle": "Заголовок",
+    "message": "Сообщение",
+    "messagePlaceholder": "Что происходит и что нужно знать пользователям?",
+    "create": "Опубликовать инцидент",
+    "created": "Инцидент опубликован.",
+    "addUpdate": "Опубликовать обновление",
+    "phase": "Этап",
+    "updateMessage": "Текст обновления",
+    "updatePosted": "Обновление опубликовано.",
+    "delete": "Удалить",
+    "deleted": "Инцидент удалён.",
+    "confirmDelete": "Удалить этот инцидент без возможности восстановления?",
+    "empty": "Инцидентов пока нет.",
+    "failed": "Что-то пошло не так. Повторите попытку."
+  },
+  "stats": {
+    "uptime": "Доступность за 90 дней",
+    "response": "Средн. время ответа",
+    "incidents": "Инциденты (90 дн.)",
+    "nextCheck": "Проверки",
+    "every": "каждые {seconds} с"
+  },
+  "metrics": {
+    "response": "Время ответа",
+    "average": "Среднее",
+    "peak": "Пик",
+    "http": "HTTP",
+    "days7": "7 дней",
+    "days30": "30 дней",
+    "days90": "90 дней",
+    "lastHour": "Время ответа за последний час"
+  },
+  "themes": {
+    "dark": "Тёмная",
+    "default": "Светлая",
+    "ocean": "Океан",
+    "rose": "Роза",
+    "forest": "Лес",
+    "sunset": "Закат",
+    "midnight": "Полночь",
+    "nord": "Норд"
+  }
+}

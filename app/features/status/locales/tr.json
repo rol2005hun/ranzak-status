@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev durum",
+  "pageTitle": "Sistem durumu",
+  "nav": {
+    "status": "Durum",
+    "admin": "Yönet",
+    "theme": "Tema"
+  },
+  "overall": {
+    "operational": "Tüm sistemler çalışıyor",
+    "degraded": "Bazı sistemlerde performans düşüklüğü var",
+    "outage": "Bir kesinti yaşıyoruz",
+    "unknown": "Veriler toplanıyor…"
+  },
+  "overallHint": {
+    "operational": "Tüm hizmetler normal yanıt veriyor.",
+    "degraded": "Bazı hizmetler yavaş veya kısmen kullanılamıyor.",
+    "outage": "En az bir hizmete şu anda ulaşılamıyor.",
+    "unknown": "İlk kontroller hâlâ çalışıyor."
+  },
+  "state": {
+    "operational": "Çalışıyor",
+    "degraded": "Performans düşük",
+    "outage": "Kesinti",
+    "unknown": "Veri yok"
+  },
+  "service": {
+    "uptime": "%{value} çalışma süresi",
+    "noUptime": "Henüz çalışma süresi yok",
+    "latency": "{value} ms",
+    "noLatency": "yok",
+    "lastChecked": "Kontrol: {time}",
+    "history": "Son 90 gün",
+    "today": "Bugün",
+    "visit": "{name} aç",
+    "dayTooltipUp": "{date} · %{uptime} çalışma süresi",
+    "dayTooltipDown": "{date} · %{uptime} çalışma süresi · {minutes} dk kesinti",
+    "dayTooltipEmpty": "{date} · veri yok",
+    "lastIncident": "Son olay {date}",
+    "noIncidents": "Kayıtlı olay yok"
+  },
+  "incidents": {
+    "title": "Olaylar",
+    "activeTitle": "Aktif olaylar",
+    "historyTitle": "Geçmiş olaylar",
+    "none": "Son 90 günde olay yok.",
+    "ongoing": "Devam ediyor",
+    "resolved": "Çözüldü",
+    "started": "Başlangıç",
+    "endedAt": "Bitiş",
+    "duration": "Süre",
+    "automatic": "Otomatik olarak tespit edildi",
+    "manual": "Ekip tarafından paylaşıldı",
+    "severity": {
+      "degraded": "Performans düşük",
+      "outage": "Kesinti"
+    },
+    "phase": {
+      "investigating": "İnceleniyor",
+      "identified": "Tespit edildi",
+      "monitoring": "İzleniyor",
+      "resolved": "Çözüldü"
+    },
+    "latestPhase": "Son aşama",
+    "showAll": "Tümünü göster ({count})",
+    "showLess": "Daha az göster",
+    "autoTitle": "{service} erişilemiyor",
+    "autoDetected": "Otomatik izleme art arda {count} başarısız kontrol tespit etti ({reason}).",
+    "autoResolved": "Hizmet yeniden normal şekilde yanıt veriyor."
+  },
+  "time": {
+    "justNow": "az önce",
+    "durationMinutes": "{count} dk",
+    "durationHours": "{hours} sa {minutes} dk",
+    "durationDays": "{days} g {hours} sa",
+    "durationSeconds": "bir dakikadan az"
+  },
+  "footer": {
+    "refreshing": "Her 30 saniyede bir otomatik güncellenir",
+    "generated": "Son güncelleme {time}"
+  },
+  "admin": {
+    "title": "Olayları yönet",
+    "subtitle": "Ziyaretçilerin durum sayfasında göreceği güncellemeleri paylaşın.",
+    "lockHint": "Olay yayınlamak ve güncelleme paylaşmak için yönetici belirtecinizi girin.",
+    "tokenLabel": "Yönetici belirteci",
+    "tokenPlaceholder": "Belirtecinizi yapıştırın",
+    "signIn": "Kilidi aç",
+    "signOut": "Kilitle",
+    "invalidToken": "Bu belirteç kabul edilmedi.",
+    "notConfigured": "Sunucuda yönetici belirteci yapılandırılmamış. NUXT_ADMIN_TOKEN değerini ayarlayın.",
+    "newIncident": "Olay oluştur",
+    "service": "Hizmet",
+    "severity": "Önem derecesi",
+    "incidentTitle": "Başlık",
+    "message": "Mesaj",
+    "messagePlaceholder": "Neler oluyor ve kullanıcıların neleri bilmesi gerekiyor?",
+    "create": "Olayı yayınla",
+    "created": "Olay yayınlandı.",
+    "addUpdate": "Güncelleme paylaş",
+    "phase": "Aşama",
+    "updateMessage": "Güncelleme mesajı",
+    "updatePosted": "Güncelleme paylaşıldı.",
+    "delete": "Sil",
+    "deleted": "Olay silindi.",
+    "confirmDelete": "Bu olay kalıcı olarak silinsin mi?",
+    "empty": "Henüz olay yok.",
+    "failed": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+  },
+  "stats": {
+    "uptime": "90 günlük çalışma süresi",
+    "response": "Ort. yanıt",
+    "incidents": "Olaylar (90 g)",
+    "nextCheck": "Kontroller",
+    "every": "her {seconds} sn"
+  },
+  "metrics": {
+    "response": "Yanıt",
+    "average": "Ortalama",
+    "peak": "Tepe",
+    "http": "HTTP",
+    "days7": "7 gün",
+    "days30": "30 gün",
+    "days90": "90 gün",
+    "lastHour": "Yanıt süresi, son saat"
+  },
+  "themes": {
+    "dark": "Koyu",
+    "default": "Açık",
+    "ocean": "Okyanus",
+    "rose": "Gül",
+    "forest": "Orman",
+    "sunset": "Gün batımı",
+    "midnight": "Gece yarısı",
+    "nord": "Nord"
+  }
+}

@@ -1,0 +1,137 @@
+{
+  "brand": "ranzak.dev stato",
+  "pageTitle": "Stato del sistema",
+  "nav": {
+    "status": "Stato",
+    "admin": "Gestione",
+    "theme": "Tema"
+  },
+  "overall": {
+    "operational": "Tutti i sistemi operativi",
+    "degraded": "Alcuni sistemi hanno prestazioni ridotte",
+    "outage": "Stiamo riscontrando un'interruzione",
+    "unknown": "Raccolta dati in corso…"
+  },
+  "overallHint": {
+    "operational": "Tutti i servizi rispondono normalmente.",
+    "degraded": "Alcuni servizi sono lenti o parzialmente non disponibili.",
+    "outage": "Almeno un servizio è attualmente irraggiungibile.",
+    "unknown": "I primi controlli sono ancora in corso."
+  },
+  "state": {
+    "operational": "Operativo",
+    "degraded": "Prestazioni ridotte",
+    "outage": "Interruzione",
+    "unknown": "Nessun dato"
+  },
+  "service": {
+    "uptime": "{value}% uptime",
+    "noUptime": "Ancora nessun uptime",
+    "latency": "{value} ms",
+    "noLatency": "n/d",
+    "lastChecked": "Controllato {time}",
+    "history": "Ultimi 90 giorni",
+    "today": "Oggi",
+    "visit": "Apri {name}",
+    "dayTooltipUp": "{date} · {uptime}% uptime",
+    "dayTooltipDown": "{date} · {uptime}% uptime · {minutes} min di inattività",
+    "dayTooltipEmpty": "{date} · nessun dato",
+    "lastIncident": "Ultimo incidente {date}",
+    "noIncidents": "Nessun incidente registrato"
+  },
+  "incidents": {
+    "title": "Incidenti",
+    "activeTitle": "Incidenti attivi",
+    "historyTitle": "Incidenti passati",
+    "none": "Nessun incidente negli ultimi 90 giorni.",
+    "ongoing": "In corso",
+    "resolved": "Risolto",
+    "started": "Iniziato",
+    "endedAt": "Terminato",
+    "duration": "Durata",
+    "automatic": "Rilevato automaticamente",
+    "manual": "Pubblicato dal team",
+    "severity": {
+      "degraded": "Prestazioni ridotte",
+      "outage": "Interruzione"
+    },
+    "phase": {
+      "investigating": "In analisi",
+      "identified": "Identificato",
+      "monitoring": "In monitoraggio",
+      "resolved": "Risolto"
+    },
+    "latestPhase": "Ultima fase",
+    "showAll": "Mostra tutti ({count})",
+    "showLess": "Mostra meno",
+    "autoTitle": "{service} non è raggiungibile",
+    "autoDetected": "Il monitoraggio automatico ha rilevato {count} controlli consecutivi non riusciti ({reason}).",
+    "autoResolved": "Il servizio sta nuovamente rispondendo normalmente."
+  },
+  "time": {
+    "justNow": "proprio ora",
+    "durationMinutes": "{count} min",
+    "durationHours": "{hours} h {minutes} min",
+    "durationDays": "{days} g {hours} h",
+    "durationSeconds": "meno di un minuto"
+  },
+  "footer": {
+    "refreshing": "Si aggiorna automaticamente ogni 30 secondi",
+    "generated": "Ultimo aggiornamento {time}"
+  },
+  "admin": {
+    "title": "Gestisci incidenti",
+    "subtitle": "Pubblica aggiornamenti visibili ai visitatori sulla pagina di stato.",
+    "lockHint": "Inserisci il token amministratore per pubblicare incidenti e aggiornamenti.",
+    "tokenLabel": "Token amministratore",
+    "tokenPlaceholder": "Incolla il tuo token",
+    "signIn": "Sblocca",
+    "signOut": "Blocca",
+    "invalidToken": "Token non accettato.",
+    "notConfigured": "Sul server non è configurato alcun token amministratore. Imposta NUXT_ADMIN_TOKEN.",
+    "newIncident": "Crea incidente",
+    "service": "Servizio",
+    "severity": "Gravità",
+    "incidentTitle": "Titolo",
+    "message": "Messaggio",
+    "messagePlaceholder": "Cosa sta succedendo e cosa devono sapere gli utenti?",
+    "create": "Pubblica incidente",
+    "created": "Incidente pubblicato.",
+    "addUpdate": "Pubblica aggiornamento",
+    "phase": "Fase",
+    "updateMessage": "Messaggio di aggiornamento",
+    "updatePosted": "Aggiornamento pubblicato.",
+    "delete": "Elimina",
+    "deleted": "Incidente eliminato.",
+    "confirmDelete": "Eliminare definitivamente questo incidente?",
+    "empty": "Nessun incidente al momento.",
+    "failed": "Qualcosa è andato storto. Riprova."
+  },
+  "stats": {
+    "uptime": "Uptime a 90 giorni",
+    "response": "Risposta media",
+    "incidents": "Incidenti (90 g)",
+    "nextCheck": "Controlli",
+    "every": "ogni {seconds}s"
+  },
+  "metrics": {
+    "response": "Risposta",
+    "average": "Media",
+    "peak": "Picco",
+    "http": "HTTP",
+    "days7": "7 giorni",
+    "days30": "30 giorni",
+    "days90": "90 giorni",
+    "lastHour": "Tempo di risposta, ultima ora"
+  },
+  "themes": {
+    "dark": "Scuro",
+    "default": "Chiaro",
+    "ocean": "Oceano",
+    "rose": "Rosa",
+    "forest": "Foresta",
+    "sunset": "Tramonto",
+    "midnight": "Mezzanotte",
+    "nord": "Nord"
+  }
+}

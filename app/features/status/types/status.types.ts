@@ -1,0 +1,115 @@
+export type ServiceStatus = 'operational' | 'degraded' | 'outage' | 'unknown';
+
+export type CheckState = 'up' | 'slow' | 'down';
+
+export type IncidentSeverity = 'degraded' | 'outage';
+
+export type IncidentPhase = 'investigating' | 'identified' | 'monitoring' | 'resolved';
+
+export interface MonitorConfig {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  icon: string;
+}
+
+export interface CheckResult {
+  timestamp: string;
+  state: CheckState;
+  statusCode: number | null;
+  latencyMs: number | null;
+  error: string | null;
+}
+
+export interface DailyStat {
+  total: number;
+  up: number;
+  slow: number;
+  down: number;
+}
+
+export interface MonitorRecord {
+  recent: CheckResult[];
+  daily: Record<string, DailyStat>;
+  consecutiveFailures: number;
+  firstFailureAt: string | null;
+}
+
+export interface IncidentUpdate {
+  id: string;
+  timestamp: string;
+  phase: IncidentPhase;
+  message: string;
+}
+
+export interface Incident {
+  id: string;
+  serviceId: string;
+  title: string;
+  severity: IncidentSeverity;
+  startedAt: string;
+  resolvedAt: string | null;
+  automatic: boolean;
+  updates: IncidentUpdate[];
+}
+
+export interface DayBar {
+  date: string;
+  status: ServiceStatus;
+  uptime: number | null;
+  downMinutes: number;
+}
+
+export interface ServiceSummary {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  icon: string;
+  status: ServiceStatus;
+  latencyMs: number | null;
+  statusCode: number | null;
+  lastError: string | null;
+  avgLatencyMs: number | null;
+  maxLatencyMs: number | null;
+  uptime: number | null;
+  uptime7: number | null;
+  uptime30: number | null;
+  totalChecks: number;
+  trackedSince: string | null;
+  lastIncidentAt: string | null;
+  incidentCount: number;
+  lastCheckedAt: string | null;
+  latencySeries: number[];
+  days: DayBar[];
+}
+
+export interface StatusSummaryStats {
+  uptime: number | null;
+  avgLatencyMs: number | null;
+  incidentCount: number;
+  activeCount: number;
+  checkedServices: number;
+}
+
+export interface StatusPayload {
+  overall: ServiceStatus;
+  generatedAt: string;
+  services: ServiceSummary[];
+  incidents: Incident[];
+  stats: StatusSummaryStats;
+  checkIntervalSeconds: number;
+}
+
+export interface CreateIncidentInput {
+  serviceId: string;
+  title: string;
+  severity: IncidentSeverity;
+  message: string;
+}
+
+export interface AddIncidentUpdateInput {
+  phase: IncidentPhase;
+  message: string;
+}

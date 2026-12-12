@@ -137,7 +137,8 @@ onClickOutside(root, () => {
     position: absolute;
     top: calc(100% + var(--space-2));
     right: 0;
-    min-width: 11rem;
+    min-width: 19rem;
+    max-width: calc(100vw - var(--space-6));
     padding: var(--space-2);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-xl);
@@ -156,9 +157,11 @@ onClickOutside(root, () => {
   }
 
   &__options {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(8.5rem, 1fr));
     gap: var(--space-1);
+    max-height: 20rem;
+    overflow-y: auto;
   }
 
   &__option {

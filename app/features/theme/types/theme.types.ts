@@ -1,4 +1,5 @@
-export type ThemeId = 'default' | 'dark' | 'ocean' | 'rose';
+export type ThemeId =
+  'default' | 'dark' | 'ocean' | 'rose' | 'forest' | 'sunset' | 'midnight' | 'nord';
 
 export interface ThemeOption {
   id: ThemeId;
