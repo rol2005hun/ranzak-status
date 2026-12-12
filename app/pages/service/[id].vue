@@ -137,7 +137,7 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
           {{ $t('status.service.lastChecked', { time: formatRelative(service.lastCheckedAt) }) }}
         </span>
       </div>
-      <StatusServiceDetailChart :series="service.latencySeries" />
+      <StatusServiceDetailChart :points="detail.latencyPoints" />
     </section>
 
     <section class="detail__card">

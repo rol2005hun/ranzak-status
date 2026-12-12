@@ -96,6 +96,7 @@ function buildService(
     url: monitor.url,
     description: monitor.description,
     icon: monitor.icon,
+    group: monitor.group,
     status: currentStatus(record, open),
     latencyMs: last?.latencyMs ?? null,
     statusCode: last?.statusCode ?? null,

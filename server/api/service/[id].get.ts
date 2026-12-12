@@ -30,6 +30,11 @@ export default defineEventHandler(async (event): Promise<ServiceDetailPayload> =
   return {
     service,
     minLatencyMs: latencies.length > 0 ? Math.min(...latencies) : null,
+    latencyPoints: record.recent.map((check) => ({
+      timestamp: check.timestamp,
+      latencyMs: check.latencyMs,
+      state: check.state
+    })),
     ssl,
     incidents: payload.incidents.filter((item) => item.serviceId === monitor.id),
     maintenances: payload.maintenances.filter((item) => item.serviceId === monitor.id)

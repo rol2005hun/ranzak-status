@@ -187,5 +187,17 @@
     "danger": "Expired or invalid",
     "unknown": "Unknown",
     "unavailable": "SSL certificate information is not available."
+  },
+  "groups": {
+    "core": "Core",
+    "apps": "Apps",
+    "archive": "Archive"
+  },
+  "sort": {
+    "label": "Sort services",
+    "default": "Grouped",
+    "name": "Name (A–Z)",
+    "uptime": "Uptime",
+    "latency": "Response time"
   }
 }

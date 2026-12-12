@@ -6,12 +6,15 @@ export type IncidentSeverity = 'degraded' | 'outage';
 
 export type IncidentPhase = 'investigating' | 'identified' | 'monitoring' | 'resolved';
 
+export type ServiceGroup = 'core' | 'apps' | 'archive';
+
 export interface MonitorConfig {
   id: string;
   name: string;
   url: string;
   description: string;
   icon: string;
+  group: ServiceGroup;
 }
 
 export interface CheckResult {
@@ -77,6 +80,7 @@ export interface ServiceSummary {
   url: string;
   description: string;
   icon: string;
+  group: ServiceGroup;
   status: ServiceStatus;
   latencyMs: number | null;
   statusCode: number | null;
@@ -159,9 +163,16 @@ export interface SslInfo {
   daysRemaining: number;
 }
 
+export interface LatencyPoint {
+  timestamp: string;
+  latencyMs: number | null;
+  state: CheckState;
+}
+
 export interface ServiceDetailPayload {
   service: ServiceSummary;
   minLatencyMs: number | null;
+  latencyPoints: LatencyPoint[];
   ssl: SslInfo | null;
   incidents: Incident[];
   maintenances: Maintenance[];

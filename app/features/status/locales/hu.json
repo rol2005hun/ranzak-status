@@ -187,5 +187,17 @@
     "danger": "Lejárt vagy érvénytelen",
     "unknown": "Ismeretlen",
     "unavailable": "Nem érhető el SSL tanúsítvány információ."
+  },
+  "groups": {
+    "core": "Alap",
+    "apps": "Alkalmazások",
+    "archive": "Archívum"
+  },
+  "sort": {
+    "label": "Rendezés",
+    "default": "Csoportosítva",
+    "name": "Név (A–Z)",
+    "uptime": "Uptime",
+    "latency": "Válaszidő"
   }
 }
