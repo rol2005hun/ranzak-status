@@ -1,4 +1,10 @@
-import type { AddIncidentUpdateInput, CreateIncidentInput, Incident } from '../types/status.types';
+import type {
+  AddIncidentUpdateInput,
+  CreateIncidentInput,
+  EditIncidentUpdateInput,
+  Incident,
+  UpdateIncidentInput
+} from '../types/status.types';
 
 const TOKEN_STORAGE_KEY = 'status-admin-token';
 
@@ -37,9 +43,29 @@ export function useStatusAdmin() {
     });
   }
 
+  function updateIncident(id: string, input: UpdateIncidentInput): Promise<Incident> {
+    return $fetch<Incident>(`/api/admin/incidents/${id}`, {
+      method: 'PATCH',
+      headers: headers(),
+      body: input
+    });
+  }
+
   function addUpdate(id: string, input: AddIncidentUpdateInput): Promise<Incident> {
     return $fetch<Incident>(`/api/admin/incidents/${id}/updates`, {
       method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  function editUpdate(
+    id: string,
+    updateId: string,
+    input: EditIncidentUpdateInput
+  ): Promise<Incident> {
+    return $fetch<Incident>(`/api/admin/incidents/${id}/updates/${updateId}`, {
+      method: 'PATCH',
       headers: headers(),
       body: input
     });
@@ -49,5 +75,14 @@ export function useStatusAdmin() {
     await $fetch(`/api/admin/incidents/${id}`, { method: 'DELETE', headers: headers() });
   }
 
-  return { isUnlocked, unlock, lock, createIncident, addUpdate, removeIncident };
+  return {
+    isUnlocked,
+    unlock,
+    lock,
+    createIncident,
+    updateIncident,
+    addUpdate,
+    editUpdate,
+    removeIncident
+  };
 }

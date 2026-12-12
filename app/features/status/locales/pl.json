@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev status",
   "pageTitle": "Status systemu",
+  "servicesTitle": "Usługi",
   "nav": {
     "status": "Status",
     "admin": "Zarządzaj",
@@ -76,7 +77,7 @@
     "durationSeconds": "poniżej minuty"
   },
   "footer": {
-    "refreshing": "Aktualizacja automatyczna co 30 sekund",
+    "refreshing": "Aktualizacja automatyczna co 60 sekund",
     "generated": "Ostatnia aktualizacja {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Incydent został usunięty.",
     "confirmDelete": "Trwale usunąć ten incydent?",
     "empty": "Brak incydentów.",
-    "failed": "Coś poszło nie tak. Spróbuj ponownie."
+    "failed": "Coś poszło nie tak. Spróbuj ponownie.",
+    "editTitle": "Edytuj tytuł",
+    "save": "Zapisz",
+    "cancel": "Anuluj",
+    "editUpdate": "Edytuj aktualizację",
+    "titleUpdated": "Tytuł zaktualizowany.",
+    "updateEdited": "Aktualizacja zapisana.",
+    "timeline": "Oś czasu"
   },
   "stats": {
     "uptime": "Dostępność (90 dni)",

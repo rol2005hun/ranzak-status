@@ -4,6 +4,7 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const gradientId = `sparkline-${useId()}`;
 
 const WIDTH = 120;
 const HEIGHT = 32;
@@ -29,8 +30,14 @@ const geometry = computed(() => {
     :viewBox="`0 0 ${WIDTH} ${HEIGHT}`"
     preserveAspectRatio="none"
     aria-hidden="true">
+    <defs>
+      <linearGradient :id="gradientId" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0%" class="sparkline__stop sparkline__stop--top" />
+        <stop offset="100%" class="sparkline__stop" />
+      </linearGradient>
+    </defs>
     <template v-if="geometry">
-      <polygon class="sparkline__area" :points="geometry.area" />
+      <polygon class="sparkline__area" :points="geometry.area" :fill="`url(#${gradientId})`" />
       <polyline class="sparkline__line" :points="geometry.line" />
     </template>
     <line v-else class="sparkline__empty" x1="0" :y1="HEIGHT / 2" :x2="WIDTH" :y2="HEIGHT / 2" />
@@ -52,9 +59,13 @@ const geometry = computed(() => {
     vector-effect: non-scaling-stroke;
   }
 
-  &__area {
-    fill: var(--tone, var(--color-primary));
-    opacity: 0.12;
+  &__stop {
+    stop-color: var(--tone, var(--color-primary));
+    stop-opacity: 0;
+
+    &--top {
+      stop-opacity: 0.22;
+    }
   }
 
   &__empty {

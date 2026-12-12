@@ -36,7 +36,11 @@ export default defineNuxtConfig({
   site: {
     url: 'https://status.ranzak.dev',
     name: 'ranzak.dev status',
-    description: 'Live status and incident history for Kord, Konnect and Kube.'
+    description: 'Live status and incident history for ranzak.dev, Kord, Konnect and Kube.'
+  },
+
+  seo: {
+    automaticTwitterTags: false
   },
 
   runtimeConfig: {
@@ -53,9 +57,8 @@ export default defineNuxtConfig({
 
   fonts: {
     families: [
-      { name: 'Inter', provider: 'google' },
-      { name: 'Space Grotesk', provider: 'google' },
-      { name: 'JetBrains Mono', provider: 'google' }
+      { name: 'Geist', provider: 'google', weights: [400, 500, 600, 700] },
+      { name: 'Geist Mono', provider: 'google', weights: [400, 500] }
     ]
   },
 
@@ -110,7 +113,9 @@ export default defineNuxtConfig({
         'ph:lock-key',
         'ph:megaphone',
         'ph:trash',
-        'ph:paper-plane-tilt'
+        'ph:paper-plane-tilt',
+        'ph:pencil-simple',
+        'ph:x'
       ]
     }
   },

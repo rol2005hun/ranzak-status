@@ -3,7 +3,6 @@ definePageMeta({ layout: 'status' });
 
 const { t } = useI18n();
 const { ready, services, activeIncidents, pastIncidents, refresh } = useStatus();
-const { isUnlocked } = useStatusAdmin();
 
 await ready;
 
@@ -14,7 +13,7 @@ useHead({ title: t('status.admin.title'), meta: [{ name: 'robots', content: 'noi
 
 <template>
   <div class="admin-page">
-    <header class="page-head" :class="{ 'page-head--centered': !isUnlocked }">
+    <header class="page-head">
       <h1 class="page-head__title">{{ $t('status.admin.title') }}</h1>
       <p class="page-head__subtitle">{{ $t('status.admin.subtitle') }}</p>
     </header>
@@ -25,22 +24,20 @@ useHead({ title: t('status.admin.title'), meta: [{ name: 'robots', content: 'noi
 
 <style scoped lang="scss">
 .admin-page {
-  max-width: 48rem;
+  max-width: 44rem;
   margin-inline: auto;
 }
 
 .page-head {
-  padding-block: var(--space-8);
-
-  &--centered {
-    text-align: center;
-  }
+  padding-bottom: var(--space-8);
+  text-align: center;
 
   &__title {
     font-family: var(--font-display);
-    font-size: var(--text-4xl);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -0.03em;
+    font-size: clamp(1.75rem, 3.5vw, 2.25rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.15;
+    letter-spacing: var(--tracking-tighter);
   }
 
   &__subtitle {

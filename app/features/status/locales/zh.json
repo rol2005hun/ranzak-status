@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev 状态",
   "pageTitle": "系统状态",
+  "servicesTitle": "服务",
   "nav": {
     "status": "状态",
     "admin": "管理",
@@ -76,7 +77,7 @@
     "durationSeconds": "不到一分钟"
   },
   "footer": {
-    "refreshing": "每 30 秒自动更新",
+    "refreshing": "每 60 秒自动更新",
     "generated": "最后更新 {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "事件已删除。",
     "confirmDelete": "确定永久删除此事件吗？",
     "empty": "暂无事件。",
-    "failed": "出了点问题，请重试。"
+    "failed": "出了点问题，请重试。",
+    "editTitle": "编辑标题",
+    "save": "保存",
+    "cancel": "取消",
+    "editUpdate": "编辑更新",
+    "titleUpdated": "标题已更新。",
+    "updateEdited": "更新已保存。",
+    "timeline": "时间线"
   },
   "stats": {
     "uptime": "90 天正常运行时间",

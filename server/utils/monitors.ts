@@ -2,25 +2,32 @@ import type { MonitorConfig } from '../../app/features/status/types/status.types
 
 export const MONITORS: MonitorConfig[] = [
   {
+    id: 'ranzak',
+    name: 'ranzak.dev',
+    url: 'https://ranzak.dev',
+    description: 'ranzak.dev',
+    icon: '/ranzak.JPG'
+  },
+  {
     id: 'kord',
     name: 'Kord',
     url: 'https://kord.ranzak.dev',
     description: 'kord.ranzak.dev',
-    icon: 'ph:compass-tool'
+    icon: '/ranzaKord.webp'
   },
   {
     id: 'konnect',
     name: 'Konnect',
     url: 'https://konnect.ranzak.dev',
     description: 'konnect.ranzak.dev',
-    icon: 'ph:plugs-connected'
+    icon: '/ranzaKonnect.webp'
   },
   {
     id: 'kube',
     name: 'Kube',
     url: 'https://kube.ranzak.dev',
     description: 'kube.ranzak.dev',
-    icon: 'ph:cube'
+    icon: '/ranzaKube.ico'
   }
 ];
 

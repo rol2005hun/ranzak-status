@@ -109,7 +109,16 @@ export interface CreateIncidentInput {
   message: string;
 }
 
+export interface UpdateIncidentInput {
+  title: string;
+}
+
 export interface AddIncidentUpdateInput {
+  phase: IncidentPhase;
+  message: string;
+}
+
+export interface EditIncidentUpdateInput {
   phase: IncidentPhase;
   message: string;
 }

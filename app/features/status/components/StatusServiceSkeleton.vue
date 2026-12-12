@@ -1,11 +1,12 @@
 <template>
   <article class="skeleton-row" aria-hidden="true">
     <div class="skeleton-row__head">
-      <div class="skeleton-row__left">
-        <span class="skeleton-row__icon skeleton-shimmer" />
+      <span class="skeleton-row__icon skeleton-shimmer" />
+      <div class="skeleton-row__identity">
         <span class="skeleton-row__title skeleton-shimmer" />
+        <span class="skeleton-row__subtitle skeleton-shimmer" />
       </div>
-      <span class="skeleton-row__pill skeleton-shimmer" />
+      <span class="skeleton-row__state skeleton-shimmer" />
     </div>
     <span class="skeleton-row__bars skeleton-shimmer" />
     <span class="skeleton-row__meta skeleton-shimmer" />
@@ -16,51 +17,57 @@
 .skeleton-row {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
-  padding: var(--space-4) var(--space-5);
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-top: 3px solid var(--color-border);
-  border-radius: var(--radius-lg);
+  gap: var(--space-5);
+  padding: var(--space-6);
+
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
 
   &__head {
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    justify-content: space-between;
   }
 
-  &__left {
+  &__identity {
     display: flex;
-    gap: var(--space-3);
-    align-items: center;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
   }
 
   &__icon {
-    width: 2.125rem;
-    height: 2.125rem;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: var(--radius-md);
   }
 
   &__title {
-    width: 11rem;
-    height: 1rem;
+    width: 7rem;
+    height: 0.875rem;
     border-radius: var(--radius-sm);
   }
 
-  &__pill {
-    width: 5.5rem;
-    height: 1.5rem;
+  &__subtitle {
+    width: 9rem;
+    height: 0.625rem;
+    border-radius: var(--radius-sm);
+  }
+
+  &__state {
+    width: 5rem;
+    height: 0.875rem;
     border-radius: var(--radius-full);
   }
 
   &__bars {
-    height: 1.5rem;
+    height: 2rem;
     border-radius: var(--radius-sm);
   }
 
   &__meta {
-    width: 65%;
+    width: 55%;
     height: 0.75rem;
     border-radius: var(--radius-sm);
   }

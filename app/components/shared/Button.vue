@@ -42,10 +42,10 @@ const props = withDefaults(defineProps<Props>(), {
   justify-content: center;
   gap: var(--btn-gap, var(--space-2));
   border-radius: var(--btn-radius, var(--radius-md));
-  font-weight: var(--btn-font-weight, var(--font-weight-semibold));
+  font-weight: var(--btn-font-weight, var(--font-weight-medium));
   text-decoration: none;
   cursor: pointer;
-  border: var(--btn-border-width, 2px) solid transparent;
+  border: var(--btn-border-width, 1px) solid transparent;
   position: relative;
   white-space: nowrap;
   user-select: none;
@@ -74,7 +74,8 @@ const props = withDefaults(defineProps<Props>(), {
   }
 
   &--md {
-    padding: var(--btn-padding-y-md, var(--space-2)) var(--btn-padding-x-md, var(--space-5));
+    min-height: 2.5rem;
+    padding: var(--btn-padding-y-md, var(--space-2)) var(--btn-padding-x-md, var(--space-4));
     font-size: var(--btn-font-size-md, var(--text-sm));
   }
 

@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev durum",
   "pageTitle": "Sistem durumu",
+  "servicesTitle": "Hizmetler",
   "nav": {
     "status": "Durum",
     "admin": "Yönet",
@@ -76,7 +77,7 @@
     "durationSeconds": "bir dakikadan az"
   },
   "footer": {
-    "refreshing": "Her 30 saniyede bir otomatik güncellenir",
+    "refreshing": "Her 60 saniyede bir otomatik güncellenir",
     "generated": "Son güncelleme {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Olay silindi.",
     "confirmDelete": "Bu olay kalıcı olarak silinsin mi?",
     "empty": "Henüz olay yok.",
-    "failed": "Bir şeyler ters gitti. Lütfen tekrar deneyin."
+    "failed": "Bir şeyler ters gitti. Lütfen tekrar deneyin.",
+    "editTitle": "Başlığı düzenle",
+    "save": "Kaydet",
+    "cancel": "İptal",
+    "editUpdate": "Güncellemeyi düzenle",
+    "titleUpdated": "Başlık güncellendi.",
+    "updateEdited": "Güncelleme kaydedildi.",
+    "timeline": "Zaman çizelgesi"
   },
   "stats": {
     "uptime": "90 günlük çalışma süresi",

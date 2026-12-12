@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev 상태",
   "pageTitle": "시스템 상태",
+  "servicesTitle": "서비스",
   "nav": {
     "status": "상태",
     "admin": "관리",
@@ -76,7 +77,7 @@
     "durationSeconds": "1분 미만"
   },
   "footer": {
-    "refreshing": "30초마다 자동으로 업데이트됩니다",
+    "refreshing": "60초마다 자동으로 업데이트됩니다",
     "generated": "마지막 업데이트 {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "인시던트가 삭제되었습니다.",
     "confirmDelete": "이 인시던트를 영구적으로 삭제하시겠습니까?",
     "empty": "아직 인시던트가 없습니다.",
-    "failed": "문제가 발생했습니다. 다시 시도해 주세요."
+    "failed": "문제가 발생했습니다. 다시 시도해 주세요.",
+    "editTitle": "제목 수정",
+    "save": "저장",
+    "cancel": "취소",
+    "editUpdate": "업데이트 수정",
+    "titleUpdated": "제목이 업데이트되었습니다.",
+    "updateEdited": "업데이트가 저장되었습니다.",
+    "timeline": "타임라인"
   },
   "stats": {
     "uptime": "90일 가동률",

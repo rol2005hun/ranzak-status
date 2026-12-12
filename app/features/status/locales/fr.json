@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev statut",
   "pageTitle": "État du système",
+  "servicesTitle": "Services",
   "nav": {
     "status": "Statut",
     "admin": "Gérer",
@@ -76,7 +77,7 @@
     "durationSeconds": "moins d'une minute"
   },
   "footer": {
-    "refreshing": "Mise à jour automatique toutes les 30 secondes",
+    "refreshing": "Mise à jour automatique toutes les 60 secondes",
     "generated": "Dernière mise à jour {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Incident supprimé.",
     "confirmDelete": "Supprimer définitivement cet incident ?",
     "empty": "Aucun incident pour le moment.",
-    "failed": "Une erreur s'est produite. Veuillez réessayer."
+    "failed": "Une erreur s'est produite. Veuillez réessayer.",
+    "editTitle": "Modifier le titre",
+    "save": "Enregistrer",
+    "cancel": "Annuler",
+    "editUpdate": "Modifier la mise à jour",
+    "titleUpdated": "Titre mis à jour.",
+    "updateEdited": "Mise à jour enregistrée.",
+    "timeline": "Chronologie"
   },
   "stats": {
     "uptime": "Disponibilité sur 90 jours",

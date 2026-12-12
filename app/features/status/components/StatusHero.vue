@@ -9,36 +9,26 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { t } = useI18n();
 const { formatRelative, formatTime, formatPercent } = useStatusFormat();
 
-const ICONS: Record<ServiceStatus, string> = {
-  operational: 'ph:check-bold',
-  degraded: 'ph:warning-bold',
-  outage: 'ph:lightning-slash-bold',
-  unknown: 'ph:circle-notch-bold'
-};
+const latency = computed<string>(() => {
+  const value = props.stats?.avgLatencyMs;
+  return value === null || value === undefined
+    ? t('status.service.noLatency')
+    : t('status.service.latency', { value });
+});
 </script>
 
 <template>
   <section class="hero" :class="`hero--${props.overall}`" aria-live="polite">
-    <div class="hero__top">
-      <div class="hero__main">
-        <span
-          class="hero__badge"
-          :class="{ 'hero__badge--spinning': props.overall === 'unknown' }"
-          aria-hidden="true">
-          <AppIcon :key="props.overall" :name="ICONS[props.overall]" size="1.5rem" />
-        </span>
-        <div class="hero__copy">
-          <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
-          <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
-        </div>
-      </div>
-
-      <p v-if="props.generatedAt" class="hero__meta">
-        {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }} ·
-        {{ formatTime(props.generatedAt) }}
-      </p>
+    <div class="hero__copy">
+      <span class="hero__state">
+        <span class="hero__dot" aria-hidden="true" />
+        {{ $t(`status.state.${props.overall}`) }}
+      </span>
+      <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
+      <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
     </div>
 
     <dl class="hero__stats">
@@ -48,13 +38,7 @@ const ICONS: Record<ServiceStatus, string> = {
       </div>
       <div class="hero__stat">
         <dt>{{ $t('status.stats.response') }}</dt>
-        <dd>
-          {{
-            props.stats?.avgLatencyMs === null || props.stats?.avgLatencyMs === undefined
-              ? $t('status.service.noLatency')
-              : $t('status.service.latency', { value: props.stats.avgLatencyMs })
-          }}
-        </dd>
+        <dd>{{ latency }}</dd>
       </div>
       <div class="hero__stat">
         <dt>{{ $t('status.stats.incidents') }}</dt>
@@ -65,21 +49,21 @@ const ICONS: Record<ServiceStatus, string> = {
         <dd>{{ $t('status.stats.every', { seconds: props.intervalSeconds }) }}</dd>
       </div>
     </dl>
+
+    <p v-if="props.generatedAt" class="hero__meta">
+      <span>{{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}</span>
+      <time :datetime="props.generatedAt">{{ formatTime(props.generatedAt) }}</time>
+    </p>
   </section>
 </template>
 
 <style scoped lang="scss">
 .hero {
-  --tone: var(--color-text-secondary);
+  --tone: var(--color-text-disabled);
 
   display: flex;
   flex-direction: column;
-  gap: var(--space-4);
-  padding: var(--space-5) var(--space-6);
-  background: color-mix(in srgb, var(--tone) 7%, var(--color-surface));
-  border: 1px solid color-mix(in srgb, var(--tone) 32%, var(--color-border));
-  border-left: 4px solid var(--tone);
-  border-radius: var(--radius-lg);
+  gap: var(--space-8);
 
   &--operational {
     --tone: var(--color-success);
@@ -93,103 +77,138 @@ const ICONS: Record<ServiceStatus, string> = {
     --tone: var(--color-danger);
   }
 
-  &__top {
+  &__copy {
     display: flex;
-    flex-wrap: wrap;
+    flex-direction: column;
     gap: var(--space-3);
-    align-items: center;
-    justify-content: space-between;
+    align-items: flex-start;
   }
 
-  &__main {
-    display: flex;
-    gap: var(--space-4);
+  &__state {
+    display: inline-flex;
+    gap: var(--space-2);
     align-items: center;
-    min-width: 0;
+    padding: var(--space-1) var(--space-3) var(--space-1) 0.625rem;
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
   }
 
-  &__badge {
-    display: grid;
-    flex-shrink: 0;
-    place-items: center;
-    width: 2.75rem;
-    height: 2.75rem;
-    color: var(--tone);
-    background: color-mix(in srgb, var(--tone) 15%, transparent);
-    border: 1px solid color-mix(in srgb, var(--tone) 35%, transparent);
-    border-radius: var(--radius-lg);
+  &__dot {
+    position: relative;
+    width: 0.5rem;
+    height: 0.5rem;
+    background: var(--tone);
+    border-radius: var(--radius-full);
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 22%, transparent);
+  }
 
-    &--spinning :deep(svg) {
-      animation: spin 1.4s linear infinite;
-    }
+  &--outage &__dot,
+  &--degraded &__dot {
+    animation: breathe 2.4s ease-in-out infinite;
+  }
+
+  &--unknown &__dot {
+    animation: breathe 1.2s ease-in-out infinite;
   }
 
   &__title {
+    margin-top: var(--space-2);
     font-family: var(--font-display);
-    font-size: clamp(var(--text-xl), 2.5vw, var(--text-2xl));
-    font-weight: var(--font-weight-bold);
-    line-height: var(--leading-tight);
-    letter-spacing: -0.02em;
+    font-size: clamp(1.875rem, 4.2vw, 2.75rem);
+    font-weight: var(--font-weight-semibold);
+    line-height: 1.1;
+    letter-spacing: var(--tracking-tighter);
   }
 
   &__hint {
-    margin-top: 2px;
-    font-size: var(--text-sm);
-    color: var(--color-text-secondary);
-  }
-
-  &__meta {
-    font-family: var(--font-mono);
-    font-size: var(--text-xs);
+    max-width: 36rem;
+    font-size: var(--text-base);
     color: var(--color-text-secondary);
   }
 
   &__stats {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: var(--space-4);
-    padding-top: var(--space-3);
-    border-top: 1px solid color-mix(in srgb, var(--tone) 18%, var(--color-border));
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
   }
 
   &__stat {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    padding: var(--space-4) var(--space-5);
+
+    & + & {
+      border-left: 1px solid var(--color-border);
+    }
+
     dt {
-      font-size: 0.6875rem;
+      font-size: var(--text-xs);
       color: var(--color-text-secondary);
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
     }
 
     dd {
-      margin-top: 2px;
-      font-family: var(--font-mono);
-      font-size: var(--text-base);
+      font-size: var(--text-xl);
       font-weight: var(--font-weight-semibold);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: var(--tracking-tight);
       white-space: nowrap;
+    }
+  }
+
+  &__meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    margin-top: calc(var(--space-6) * -1);
+    font-size: var(--text-xs);
+    color: var(--color-text-secondary);
+
+    time {
+      font-family: var(--font-mono);
+    }
+
+    span::after {
+      margin-left: var(--space-2);
+      content: '·';
     }
   }
 }
 
-@keyframes spin {
-  to {
-    transform: rotate(360deg);
+@keyframes breathe {
+  50% {
+    box-shadow: 0 0 0 6px color-mix(in srgb, var(--tone) 0%, transparent);
   }
 }
 
-@media (max-width: 640px) {
-  .hero {
-    padding: var(--space-4);
+@media (max-width: 720px) {
+  .hero__stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 
-  .hero__stats {
-    grid-template-columns: repeat(2, 1fr);
-    gap: var(--space-3);
+  .hero__stat:nth-child(3) {
+    border-left: none;
+  }
+
+  .hero__stat:nth-child(n + 3) {
+    border-top: 1px solid var(--color-border);
+  }
+
+  .hero__stat dd {
+    font-size: var(--text-lg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .hero__badge--spinning :deep(svg) {
-    animation: none;
+  .hero__dot {
+    animation: none !important;
   }
 }
 </style>

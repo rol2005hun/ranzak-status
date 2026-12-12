@@ -1,6 +1,6 @@
 export function useStatusFormat() {
   const { t, locale } = useI18n();
-  const now = ref<number>(Date.now());
+  const now = useState<number>('status-now', () => Date.now());
   let timer: ReturnType<typeof setInterval> | null = null;
 
   onMounted(() => {
@@ -35,7 +35,7 @@ export function useStatusFormat() {
   }
 
   function formatDuration(fromIso: string, toIso: string | null): string {
-    const end = toIso ? new Date(toIso).getTime() : Date.now();
+    const end = toIso ? new Date(toIso).getTime() : now.value;
     const totalMinutes = Math.max(0, Math.round((end - new Date(fromIso).getTime()) / 60_000));
     if (totalMinutes < 1) return t('status.time.durationSeconds');
     if (totalMinutes < 60) return t('status.time.durationMinutes', { count: totalMinutes });

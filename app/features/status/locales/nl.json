@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev status",
   "pageTitle": "Systeemstatus",
+  "servicesTitle": "Diensten",
   "nav": {
     "status": "Status",
     "admin": "Beheren",
@@ -76,7 +77,7 @@
     "durationSeconds": "minder dan een minuut"
   },
   "footer": {
-    "refreshing": "Wordt elke 30 seconden automatisch bijgewerkt",
+    "refreshing": "Wordt elke 60 seconden automatisch bijgewerkt",
     "generated": "Laatst bijgewerkt {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Incident verwijderd.",
     "confirmDelete": "Dit incident definitief verwijderen?",
     "empty": "Nog geen incidenten.",
-    "failed": "Er is iets misgegaan. Probeer het opnieuw."
+    "failed": "Er is iets misgegaan. Probeer het opnieuw.",
+    "editTitle": "Titel bewerken",
+    "save": "Opslaan",
+    "cancel": "Annuleren",
+    "editUpdate": "Update bewerken",
+    "titleUpdated": "Titel bijgewerkt.",
+    "updateEdited": "Update opgeslagen.",
+    "timeline": "Tijdlijn"
   },
   "stats": {
     "uptime": "Uptime over 90 dagen",

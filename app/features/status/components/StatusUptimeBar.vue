@@ -3,9 +3,10 @@ import type { DayBar } from '../types/status.types';
 
 interface Props {
   days: DayBar[];
+  summary?: string;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { summary: undefined });
 const { t } = useI18n();
 const { formatDate } = useStatusFormat();
 
@@ -33,6 +34,7 @@ function label(day: DayBar): string {
     </ul>
     <div class="uptime__legend">
       <span>{{ $t('status.service.history') }}</span>
+      <span v-if="props.summary" class="uptime__summary">{{ props.summary }}</span>
       <span>{{ $t('status.service.today') }}</span>
     </div>
   </div>
@@ -42,21 +44,24 @@ function label(day: DayBar): string {
 .uptime {
   &__bars {
     display: grid;
-    grid-auto-flow: column;
     grid-auto-columns: 1fr;
-    gap: 1px;
-    height: 1.5rem;
+    grid-auto-flow: column;
+    gap: 2px;
+    height: 2rem;
     padding: 0;
     list-style: none;
+
+    &:hover .uptime__bar {
+      opacity: 0.55;
+    }
   }
 
   &__bar {
-    border-radius: 2px;
-    background: var(--color-border);
+    min-width: 0;
     cursor: default;
-    transition:
-      transform var(--transition-fast),
-      filter var(--transition-fast);
+    background: color-mix(in srgb, var(--color-text-primary) 9%, transparent);
+    border-radius: 2px;
+    transition: opacity var(--transition-fast);
 
     &--operational {
       background: var(--color-success);
@@ -70,19 +75,54 @@ function label(day: DayBar): string {
       background: var(--color-danger);
     }
 
-    &:hover {
-      filter: brightness(1.25);
-      transform: scaleY(1.15);
+    .uptime__bars &:hover {
+      opacity: 1;
     }
   }
 
   &__legend {
     display: flex;
+    gap: var(--space-3);
+    align-items: center;
     justify-content: space-between;
     margin-top: var(--space-2);
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
-    color: var(--color-text-disabled);
+    color: var(--color-text-secondary);
+
+    &::before,
+    &::after {
+      order: 1;
+      flex: 1;
+      height: 1px;
+      content: '';
+      background: var(--color-border);
+    }
+
+    &::after {
+      order: 3;
+    }
+
+    span:first-child {
+      order: 0;
+    }
+
+    span:last-child {
+      order: 4;
+    }
+  }
+
+  &__summary {
+    order: 2;
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+@media (max-width: 640px) {
+  .uptime__bars {
+    gap: 1px;
+    height: 1.75rem;
   }
 }
 </style>

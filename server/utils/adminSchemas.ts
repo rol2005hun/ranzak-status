@@ -11,7 +11,13 @@ export const createIncidentSchema = z.object({
   message: z.string().trim().min(3).max(2000)
 });
 
+export const updateIncidentSchema = z.object({
+  title: z.string().trim().min(3).max(120)
+});
+
 export const addUpdateSchema = z.object({
   phase: z.enum(['investigating', 'identified', 'monitoring', 'resolved']),
   message: z.string().trim().min(3).max(2000)
 });
+
+export const editUpdateSchema = addUpdateSchema;

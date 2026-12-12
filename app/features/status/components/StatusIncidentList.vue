@@ -28,7 +28,7 @@ function serviceName(id: string): string {
       <span class="incidents__count">{{ props.active.length + props.past.length }}</span>
     </header>
 
-    <div class="incidents__list">
+    <div v-if="props.active.length + props.past.length > 0" class="incidents__panel">
       <StatusIncidentCard
         v-for="incident in props.active"
         :key="incident.id"
@@ -41,18 +41,26 @@ function serviceName(id: string): string {
         :service-name="serviceName(incident.serviceId)" />
     </div>
 
-    <p v-if="props.active.length + props.past.length === 0" class="incidents__empty">
-      <AppIcon name="ph:seal-check" />
+    <p v-else class="incidents__empty">
+      <AppIcon name="ph:seal-check" size="1.125rem" />
       {{ $t('status.incidents.none') }}
     </p>
 
-    <AppButton v-if="props.past.length > VISIBLE_PAST" variant="ghost" @click="showAll = !showAll">
+    <button
+      v-if="props.past.length > VISIBLE_PAST"
+      type="button"
+      class="incidents__more"
+      @click="showAll = !showAll">
       {{
         showAll
           ? $t('status.incidents.showLess')
           : $t('status.incidents.showAll', { count: props.past.length })
       }}
-    </AppButton>
+      <AppIcon
+        name="ph:caret-down"
+        class="incidents__more-caret"
+        :class="{ 'incidents__more-caret--open': showAll }" />
+    </button>
   </section>
 </template>
 
@@ -60,46 +68,84 @@ function serviceName(id: string): string {
 .incidents {
   display: flex;
   flex-direction: column;
-  gap: var(--space-3);
+  gap: var(--space-4);
 
   &__head {
     display: flex;
-    gap: var(--space-3);
+    gap: var(--space-2);
     align-items: center;
   }
 
   &__heading {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
-    font-weight: var(--font-weight-bold);
-    letter-spacing: -0.02em;
+    font-size: var(--text-lg);
+    font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
 
   &__count {
+    min-width: 1.375rem;
     padding: 0 var(--space-2);
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    line-height: 1.375rem;
     color: var(--color-text-secondary);
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
+    text-align: center;
+    background: var(--color-surface-hover);
     border-radius: var(--radius-full);
   }
 
-  &__list {
-    display: flex;
-    flex-direction: column;
-    gap: var(--space-3);
+  &__panel {
+    overflow: hidden;
+    background: var(--color-surface);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
   }
 
   &__empty {
     display: flex;
     gap: var(--space-3);
     align-items: center;
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-5) var(--space-6);
+    font-size: var(--text-sm);
     color: var(--color-text-secondary);
-    background: var(--color-surface);
     border: 1px dashed var(--color-border);
     border-radius: var(--radius-lg);
+
+    :deep(svg) {
+      color: var(--color-success);
+    }
+  }
+
+  &__more {
+    display: inline-flex;
+    gap: var(--space-1);
+    align-items: center;
+    align-self: center;
+    padding: var(--space-2) var(--space-3);
+    font-size: var(--text-sm);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: none;
+    border-radius: var(--radius-md);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text-primary);
+      background: var(--color-surface-hover);
+    }
+  }
+
+  &__more-caret {
+    transition: transform var(--transition-base);
+
+    &--open {
+      transform: rotate(180deg);
+    }
   }
 }
 </style>

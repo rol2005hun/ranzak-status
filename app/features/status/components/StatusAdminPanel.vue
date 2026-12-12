@@ -1,9 +1,10 @@
 <script setup lang="ts">
 import type {
+  Incident,
   IncidentPhase,
   IncidentSeverity,
-  ServiceSummary,
-  Incident
+  IncidentUpdate,
+  ServiceSummary
 } from '../types/status.types';
 
 interface Props {
@@ -31,6 +32,13 @@ const draft = reactive({
 });
 
 const updateDrafts = reactive<Record<string, { phase: IncidentPhase; message: string }>>({});
+const editingTitleId = ref<string | null>(null);
+const titleDraft = ref('');
+const editingUpdateKey = ref<string | null>(null);
+const editUpdateDraft = reactive<{ phase: IncidentPhase; message: string }>({
+  phase: 'investigating',
+  message: ''
+});
 
 const serviceOptions = computed(() =>
   props.services.map((service) => ({ label: service.name, value: service.id }))
@@ -62,8 +70,37 @@ function updateDraftFor(id: string): { phase: IncidentPhase; message: string } {
   return (updateDrafts[id] ??= { phase: 'monitoring', message: '' });
 }
 
+function updateKey(incidentId: string, updateId: string): string {
+  return `${incidentId}:${updateId}`;
+}
+
+function sortedUpdates(incident: Incident): IncidentUpdate[] {
+  return [...incident.updates].reverse();
+}
+
 function serviceName(id: string): string {
   return props.services.find((service) => service.id === id)?.name ?? id;
+}
+
+function startEditTitle(incident: Incident): void {
+  editingTitleId.value = incident.id;
+  titleDraft.value = incident.title;
+}
+
+function cancelEditTitle(): void {
+  editingTitleId.value = null;
+  titleDraft.value = '';
+}
+
+function startEditUpdate(incidentId: string, update: IncidentUpdate): void {
+  editingUpdateKey.value = updateKey(incidentId, update.id);
+  editUpdateDraft.phase = update.phase;
+  editUpdateDraft.message = update.message;
+}
+
+function cancelEditUpdate(): void {
+  editingUpdateKey.value = null;
+  editUpdateDraft.message = '';
 }
 
 async function guarded(action: () => Promise<void>): Promise<void> {
@@ -108,12 +145,31 @@ function submitIncident(): Promise<void> {
   });
 }
 
+function submitTitleEdit(id: string): Promise<void> {
+  return guarded(async () => {
+    await admin.updateIncident(id, { title: titleDraft.value });
+    cancelEditTitle();
+    toast.success(t('status.admin.titleUpdated'));
+  });
+}
+
 function submitUpdate(id: string): Promise<void> {
   return guarded(async () => {
     const form = updateDraftFor(id);
     await admin.addUpdate(id, { phase: form.phase, message: form.message });
     form.message = '';
     toast.success(t('status.admin.updatePosted'));
+  });
+}
+
+function submitUpdateEdit(incidentId: string, updateId: string): Promise<void> {
+  return guarded(async () => {
+    await admin.editUpdate(incidentId, updateId, {
+      phase: editUpdateDraft.phase,
+      message: editUpdateDraft.message
+    });
+    cancelEditUpdate();
+    toast.success(t('status.admin.updateEdited'));
   });
 }
 
@@ -128,132 +184,258 @@ function removeIncident(id: string): Promise<void> {
 
 <template>
   <div class="admin">
-    <form
-      v-if="!admin.isUnlocked.value"
-      class="admin__card admin__lock"
-      @submit.prevent="submitToken">
-      <span class="admin__lock-icon" aria-hidden="true">
-        <AppIcon name="ph:shield-check-bold" size="1.75rem" />
-      </span>
-      <p class="admin__lock-hint">{{ $t('status.admin.lockHint') }}</p>
-      <label class="admin__label" for="admin-token">{{ $t('status.admin.tokenLabel') }}</label>
-      <AppInput
-        id="admin-token"
-        v-model="tokenInput"
-        type="password"
-        :placeholder="$t('status.admin.tokenPlaceholder')"
-        :error="unlockError || undefined" />
-      <AppButton type="submit" :loading="isBusy" :disabled="tokenInput.length === 0">
-        <AppIcon name="ph:lock-key-open" />
-        {{ $t('status.admin.signIn') }}
-      </AppButton>
-    </form>
+    <ClientOnly>
+      <template #fallback>
+        <div class="admin__card admin__loading" aria-busy="true">
+          <AppSpinner />
+        </div>
+      </template>
 
-    <template v-else>
-      <div class="admin__bar">
-        <AppButton variant="ghost" @click="admin.lock">
-          <AppIcon name="ph:lock-key" />
-          {{ $t('status.admin.signOut') }}
-        </AppButton>
-      </div>
-
-      <form class="admin__card" @submit.prevent="submitIncident">
-        <h2 class="admin__heading">{{ $t('status.admin.newIncident') }}</h2>
-        <div class="admin__row">
-          <div class="admin__field">
-            <label class="admin__label" for="incident-service">
-              {{ $t('status.admin.service') }}
-            </label>
-            <AppSelect id="incident-service" v-model="draft.serviceId" :options="serviceOptions" />
-          </div>
-          <div class="admin__field">
-            <label class="admin__label" for="incident-severity">
-              {{ $t('status.admin.severity') }}
-            </label>
-            <AppSelect
-              id="incident-severity"
-              :model-value="draft.severity"
-              :options="severityOptions"
-              @update:model-value="draft.severity = $event as IncidentSeverity" />
-          </div>
-        </div>
-        <div class="admin__field">
-          <label class="admin__label" for="incident-title">
-            {{ $t('status.admin.incidentTitle') }}
-          </label>
-          <AppInput id="incident-title" v-model="draft.title" />
-        </div>
-        <div class="admin__field">
-          <label class="admin__label" for="incident-message">
-            {{ $t('status.admin.message') }}
-          </label>
-          <AppTextarea
-            id="incident-message"
-            v-model="draft.message"
-            :placeholder="$t('status.admin.messagePlaceholder')" />
-        </div>
-        <AppButton
-          type="submit"
-          :loading="isBusy"
-          :disabled="draft.title.length < 3 || draft.message.length < 3">
-          <AppIcon name="ph:megaphone" />
-          {{ $t('status.admin.create') }}
+      <form
+        v-if="!admin.isUnlocked.value"
+        class="admin__card admin__lock"
+        @submit.prevent="submitToken">
+        <span class="admin__lock-icon" aria-hidden="true">
+          <AppIcon name="ph:shield-check-bold" size="1.75rem" />
+        </span>
+        <p class="admin__lock-hint">{{ $t('status.admin.lockHint') }}</p>
+        <label class="admin__label" for="admin-token">{{ $t('status.admin.tokenLabel') }}</label>
+        <AppInput
+          id="admin-token"
+          v-model="tokenInput"
+          type="password"
+          :placeholder="$t('status.admin.tokenPlaceholder')"
+          :error="unlockError || undefined" />
+        <AppButton type="submit" :loading="isBusy" :disabled="tokenInput.length === 0">
+          <AppIcon name="ph:lock-key-open" />
+          {{ $t('status.admin.signIn') }}
         </AppButton>
       </form>
 
-      <p v-if="props.incidents.length === 0" class="admin__empty">{{ $t('status.admin.empty') }}</p>
+      <template v-else>
+        <div class="admin__bar">
+          <AppButton variant="ghost" @click="admin.lock">
+            <AppIcon name="ph:lock-key" />
+            {{ $t('status.admin.signOut') }}
+          </AppButton>
+        </div>
 
-      <article v-for="incident in props.incidents" :key="incident.id" class="admin__card">
-        <header class="admin__incident-head">
-          <div>
-            <h3 class="admin__incident-title">{{ incident.title }}</h3>
-            <p class="admin__incident-meta">
-              {{ serviceName(incident.serviceId) }} · {{ formatDateTime(incident.startedAt) }} ·
-              {{
-                $t(incident.resolvedAt ? 'status.incidents.resolved' : 'status.incidents.ongoing')
-              }}
-            </p>
+        <form class="admin__card" @submit.prevent="submitIncident">
+          <h2 class="admin__heading">{{ $t('status.admin.newIncident') }}</h2>
+          <div class="admin__row">
+            <div class="admin__field">
+              <label class="admin__label" for="incident-service">
+                {{ $t('status.admin.service') }}
+              </label>
+              <AppSelect
+                id="incident-service"
+                v-model="draft.serviceId"
+                :options="serviceOptions" />
+            </div>
+            <div class="admin__field">
+              <label class="admin__label" for="incident-severity">
+                {{ $t('status.admin.severity') }}
+              </label>
+              <AppSelect
+                id="incident-severity"
+                :model-value="draft.severity"
+                :options="severityOptions"
+                @update:model-value="draft.severity = $event as IncidentSeverity" />
+            </div>
+          </div>
+          <div class="admin__field">
+            <label class="admin__label" for="incident-title">
+              {{ $t('status.admin.incidentTitle') }}
+            </label>
+            <AppInput id="incident-title" v-model="draft.title" />
+          </div>
+          <div class="admin__field">
+            <label class="admin__label" for="incident-message">
+              {{ $t('status.admin.message') }}
+            </label>
+            <AppTextarea
+              id="incident-message"
+              v-model="draft.message"
+              :placeholder="$t('status.admin.messagePlaceholder')" />
           </div>
           <AppButton
-            variant="danger"
-            size="sm"
-            :disabled="isBusy"
-            @click="removeIncident(incident.id)">
-            <AppIcon name="ph:trash" />
-            {{ $t('status.admin.delete') }}
+            type="submit"
+            :loading="isBusy"
+            :disabled="draft.title.length < 3 || draft.message.length < 3">
+            <AppIcon name="ph:megaphone" />
+            {{ $t('status.admin.create') }}
           </AppButton>
-        </header>
+        </form>
 
-        <div class="admin__row">
-          <div class="admin__field">
-            <label class="admin__label" :for="`phase-${incident.id}`">
-              {{ $t('status.admin.phase') }}
-            </label>
-            <AppSelect
-              :id="`phase-${incident.id}`"
-              :model-value="updateDraftFor(incident.id).phase"
-              :options="phaseOptions"
-              @update:model-value="updateDraftFor(incident.id).phase = $event as IncidentPhase" />
+        <p v-if="props.incidents.length === 0" class="admin__empty">
+          {{ $t('status.admin.empty') }}
+        </p>
+
+        <article v-for="incident in props.incidents" :key="incident.id" class="admin__card">
+          <header class="admin__incident-head">
+            <form
+              v-if="editingTitleId === incident.id"
+              class="admin__title-edit"
+              @submit.prevent="submitTitleEdit(incident.id)">
+              <AppInput
+                :id="`edit-title-${incident.id}`"
+                v-model="titleDraft"
+                :aria-label="$t('status.admin.incidentTitle')" />
+              <div class="admin__inline-actions">
+                <AppButton
+                  type="submit"
+                  size="sm"
+                  :loading="isBusy"
+                  :disabled="titleDraft.trim().length < 3">
+                  <AppIcon name="ph:check-bold" />
+                  {{ $t('status.admin.save') }}
+                </AppButton>
+                <AppButton variant="ghost" size="sm" :disabled="isBusy" @click="cancelEditTitle">
+                  <AppIcon name="ph:x" />
+                  {{ $t('status.admin.cancel') }}
+                </AppButton>
+              </div>
+            </form>
+            <div v-else class="admin__title-block">
+              <div class="admin__title-row">
+                <h3 class="admin__incident-title">{{ incident.title }}</h3>
+                <button
+                  type="button"
+                  class="admin__icon-btn"
+                  :aria-label="$t('status.admin.editTitle')"
+                  :title="$t('status.admin.editTitle')"
+                  @click="startEditTitle(incident)">
+                  <AppIcon name="ph:pencil-simple" size="0.9rem" />
+                </button>
+              </div>
+              <p class="admin__incident-meta">
+                {{ serviceName(incident.serviceId) }} · {{ formatDateTime(incident.startedAt) }} ·
+                {{
+                  $t(incident.resolvedAt ? 'status.incidents.resolved' : 'status.incidents.ongoing')
+                }}
+              </p>
+            </div>
+            <AppButton
+              variant="danger"
+              size="sm"
+              :disabled="isBusy"
+              @click="removeIncident(incident.id)">
+              <AppIcon name="ph:trash" />
+              {{ $t('status.admin.delete') }}
+            </AppButton>
+          </header>
+
+          <section v-if="incident.updates.length > 0" class="admin__timeline-section">
+            <h4 class="admin__section-label">{{ $t('status.admin.timeline') }}</h4>
+            <ol class="admin__timeline">
+              <li
+                v-for="update in sortedUpdates(incident)"
+                :key="update.id"
+                class="admin__timeline-item">
+                <span class="admin__node" aria-hidden="true" />
+                <div class="admin__timeline-content">
+                  <form
+                    v-if="editingUpdateKey === updateKey(incident.id, update.id)"
+                    class="admin__update-edit"
+                    @submit.prevent="submitUpdateEdit(incident.id, update.id)">
+                    <div class="admin__row">
+                      <div class="admin__field">
+                        <label class="admin__label" :for="`edit-phase-${update.id}`">
+                          {{ $t('status.admin.phase') }}
+                        </label>
+                        <AppSelect
+                          :id="`edit-phase-${update.id}`"
+                          :model-value="editUpdateDraft.phase"
+                          :options="phaseOptions"
+                          @update:model-value="editUpdateDraft.phase = $event as IncidentPhase" />
+                      </div>
+                    </div>
+                    <div class="admin__field">
+                      <label class="admin__label" :for="`edit-msg-${update.id}`">
+                        {{ $t('status.admin.updateMessage') }}
+                      </label>
+                      <AppTextarea
+                        :id="`edit-msg-${update.id}`"
+                        v-model="editUpdateDraft.message"
+                        :rows="3" />
+                    </div>
+                    <div class="admin__inline-actions">
+                      <AppButton
+                        type="submit"
+                        size="sm"
+                        :loading="isBusy"
+                        :disabled="editUpdateDraft.message.trim().length < 3">
+                        <AppIcon name="ph:check-bold" />
+                        {{ $t('status.admin.save') }}
+                      </AppButton>
+                      <AppButton
+                        variant="ghost"
+                        size="sm"
+                        :disabled="isBusy"
+                        @click="cancelEditUpdate">
+                        <AppIcon name="ph:x" />
+                        {{ $t('status.admin.cancel') }}
+                      </AppButton>
+                    </div>
+                  </form>
+
+                  <template v-else>
+                    <div class="admin__update-head">
+                      <div class="admin__update-meta">
+                        <strong>{{ $t(`status.incidents.phase.${update.phase}`) }}</strong>
+                        <time :datetime="update.timestamp">
+                          {{ formatDateTime(update.timestamp) }}
+                        </time>
+                      </div>
+                      <button
+                        type="button"
+                        class="admin__icon-btn"
+                        :aria-label="$t('status.admin.editUpdate')"
+                        :title="$t('status.admin.editUpdate')"
+                        @click="startEditUpdate(incident.id, update)">
+                        <AppIcon name="ph:pencil-simple" size="0.875rem" />
+                      </button>
+                    </div>
+                    <p class="admin__update-message">{{ update.message }}</p>
+                  </template>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <div class="admin__divider" />
+
+          <div class="admin__row">
+            <div class="admin__field">
+              <label class="admin__label" :for="`phase-${incident.id}`">
+                {{ $t('status.admin.phase') }}
+              </label>
+              <AppSelect
+                :id="`phase-${incident.id}`"
+                :model-value="updateDraftFor(incident.id).phase"
+                :options="phaseOptions"
+                @update:model-value="updateDraftFor(incident.id).phase = $event as IncidentPhase" />
+            </div>
           </div>
-        </div>
-        <div class="admin__field">
-          <label class="admin__label" :for="`message-${incident.id}`">
-            {{ $t('status.admin.updateMessage') }}
-          </label>
-          <AppTextarea
-            :id="`message-${incident.id}`"
-            v-model="updateDraftFor(incident.id).message"
-            :rows="3" />
-        </div>
-        <AppButton
-          :loading="isBusy"
-          :disabled="updateDraftFor(incident.id).message.length < 3"
-          @click="submitUpdate(incident.id)">
-          <AppIcon name="ph:paper-plane-tilt" />
-          {{ $t('status.admin.addUpdate') }}
-        </AppButton>
-      </article>
-    </template>
+          <div class="admin__field">
+            <label class="admin__label" :for="`message-${incident.id}`">
+              {{ $t('status.admin.updateMessage') }}
+            </label>
+            <AppTextarea
+              :id="`message-${incident.id}`"
+              v-model="updateDraftFor(incident.id).message"
+              :rows="3" />
+          </div>
+          <AppButton
+            :loading="isBusy"
+            :disabled="updateDraftFor(incident.id).message.trim().length < 3"
+            @click="submitUpdate(incident.id)">
+            <AppIcon name="ph:paper-plane-tilt" />
+            {{ $t('status.admin.addUpdate') }}
+          </AppButton>
+        </article>
+      </template>
+    </ClientOnly>
   </div>
 </template>
 
@@ -262,55 +444,66 @@ function removeIncident(id: string): Promise<void> {
   display: flex;
   flex-direction: column;
   gap: var(--space-5);
+  --input-padding-y: 0.5625rem;
+  --input-padding-x: var(--space-3);
+  --select-padding-y: 0.5625rem;
+  --select-padding-x: var(--space-3);
+  --textarea-padding-y: 0.5625rem;
+  --textarea-padding-x: var(--space-3);
+  --input-bg: var(--color-bg);
+  --select-bg: var(--color-bg);
+  --textarea-bg: var(--color-bg);
 
   &__card {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-5);
     padding: var(--space-6);
     background: var(--color-surface);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-sm);
+
+    > :deep(.btn) {
+      align-self: flex-start;
+    }
+  }
+
+  &__loading {
+    display: grid;
+    place-items: center;
+    min-height: 16rem;
   }
 
   &__lock {
+    gap: var(--space-4);
     width: 100%;
-    max-width: 26rem;
+    max-width: 24rem;
     margin-inline: auto;
-    text-align: center;
-    background:
-      radial-gradient(
-        ellipse at 50% 0%,
-        hsl(var(--color-primary-h) var(--color-primary-s) var(--color-primary-l) / 0.18),
-        transparent 70%
-      ),
-      var(--color-surface);
-    box-shadow: var(--shadow-xl);
+    box-shadow: var(--shadow-lg);
 
-    .admin__label {
-      text-align: left;
+    > :deep(.btn) {
+      align-self: stretch;
     }
   }
 
   &__lock-icon {
     display: grid;
     place-items: center;
-    width: 3.5rem;
-    height: 3.5rem;
+    width: 2.75rem;
+    height: 2.75rem;
     margin-inline: auto;
-    color: var(--color-primary-foreground);
-    background: linear-gradient(
-      135deg,
-      var(--color-primary),
-      hsl(calc(var(--color-primary-h) + 60) 80% 60%)
-    );
-    border-radius: var(--radius-xl);
-    box-shadow: 0 0 2rem -0.5rem var(--color-primary);
+    color: var(--color-text-primary);
+    background: var(--color-surface-hover);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
   }
 
   &__lock-hint {
+    margin-bottom: var(--space-1);
     font-size: var(--text-sm);
     color: var(--color-text-secondary);
+    text-align: center;
   }
 
   &__bar {
@@ -319,9 +512,9 @@ function removeIncident(id: string): Promise<void> {
   }
 
   &__heading {
-    font-family: var(--font-display);
-    font-size: var(--text-xl);
+    font-size: var(--text-lg);
     font-weight: var(--font-weight-semibold);
+    letter-spacing: var(--tracking-tight);
   }
 
   &__row {
@@ -339,7 +532,7 @@ function removeIncident(id: string): Promise<void> {
   &__label {
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
-    color: var(--color-text-secondary);
+    color: var(--color-text-primary);
   }
 
   &__incident-head {
@@ -349,20 +542,186 @@ function removeIncident(id: string): Promise<void> {
     justify-content: space-between;
   }
 
+  &__title-block {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__title-row {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  &__title-edit {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  &__inline-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
+  }
+
+  &__icon-btn {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    transition:
+      color var(--transition-fast),
+      background var(--transition-fast),
+      border-color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text-primary);
+      background: var(--color-surface-hover);
+      border-color: var(--color-border);
+    }
+  }
+
   &__incident-title {
-    font-family: var(--font-display);
-    font-size: var(--text-lg);
+    font-size: var(--text-base);
     font-weight: var(--font-weight-semibold);
+    overflow-wrap: anywhere;
   }
 
   &__incident-meta {
-    font-family: var(--font-mono);
+    margin-top: 2px;
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
   }
 
-  &__empty {
+  &__timeline-section {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding-top: var(--space-4);
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__section-label {
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
     color: var(--color-text-secondary);
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+  }
+
+  &__timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-4);
+    padding: 0;
+    margin: 0;
+    list-style: none;
+  }
+
+  &__timeline-item {
+    position: relative;
+    display: flex;
+    gap: var(--space-3);
+
+    &:not(:last-child)::before {
+      position: absolute;
+      top: 1rem;
+      bottom: calc(var(--space-4) * -1 + 0.25rem);
+      left: 0.21875rem;
+      width: 1px;
+      content: '';
+      background: var(--color-border);
+    }
+  }
+
+  &__node {
+    z-index: 1;
+    flex-shrink: 0;
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.45rem;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-text-secondary);
+    border-radius: var(--radius-full);
+  }
+
+  &__timeline-content {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__update-head {
+    display: flex;
+    gap: var(--space-2);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__update-meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-1) var(--space-3);
+    align-items: baseline;
+    font-size: var(--text-sm);
+
+    strong {
+      font-weight: var(--font-weight-semibold);
+    }
+
+    time {
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+  }
+
+  &__update-message {
+    margin-top: 2px;
+    font-size: var(--text-sm);
+    line-height: var(--leading-relaxed);
+    color: var(--color-text-secondary);
+    white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+
+  &__update-edit {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+    padding: var(--space-3);
+    background: color-mix(in srgb, var(--color-surface-hover) 50%, transparent);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-md);
+  }
+
+  &__divider {
+    height: 1px;
+    background: var(--color-border);
+  }
+
+  &__empty {
+    padding: var(--space-5) var(--space-6);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
+    border: 1px dashed var(--color-border);
+    border-radius: var(--radius-lg);
+  }
+}
+
+@media (max-width: 640px) {
+  .admin__incident-head {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 </style>

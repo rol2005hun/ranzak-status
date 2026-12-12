@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev stato",
   "pageTitle": "Stato del sistema",
+  "servicesTitle": "Servizi",
   "nav": {
     "status": "Stato",
     "admin": "Gestione",
@@ -76,7 +77,7 @@
     "durationSeconds": "meno di un minuto"
   },
   "footer": {
-    "refreshing": "Si aggiorna automaticamente ogni 30 secondi",
+    "refreshing": "Si aggiorna automaticamente ogni 60 secondi",
     "generated": "Ultimo aggiornamento {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Incidente eliminato.",
     "confirmDelete": "Eliminare definitivamente questo incidente?",
     "empty": "Nessun incidente al momento.",
-    "failed": "Qualcosa è andato storto. Riprova."
+    "failed": "Qualcosa è andato storto. Riprova.",
+    "editTitle": "Modifica titolo",
+    "save": "Salva",
+    "cancel": "Annulla",
+    "editUpdate": "Modifica aggiornamento",
+    "titleUpdated": "Titolo aggiornato.",
+    "updateEdited": "Aggiornamento salvato.",
+    "timeline": "Cronologia"
   },
   "stats": {
     "uptime": "Uptime a 90 giorni",

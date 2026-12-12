@@ -79,12 +79,13 @@ onClickOutside(root, () => {
   &__trigger {
     display: inline-flex;
     align-items: center;
-    gap: var(--space-2);
-    padding: var(--space-2) var(--space-3);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-lg);
-    background-color: var(--color-surface);
-    color: var(--color-text-primary);
+    gap: var(--space-1);
+    height: 2rem;
+    padding: 0 var(--space-2);
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
+    background-color: transparent;
+    color: var(--color-text-secondary);
     cursor: pointer;
     font-size: var(--text-sm);
     font-weight: var(--font-weight-medium);
@@ -95,20 +96,15 @@ onClickOutside(root, () => {
       box-shadow var(--transition-fast),
       transform var(--transition-fast);
 
-    &:hover {
+    &:hover,
+    &[aria-expanded='true'] {
       background-color: var(--color-surface-hover);
-      border-color: var(--color-primary);
+      color: var(--color-text-primary);
     }
 
     &:focus-visible {
-      outline: none;
-      box-shadow: 0 0 0 3px var(--color-ring);
-    }
-
-    &[aria-expanded='true'] {
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 1px color-mix(in srgb, var(--color-primary) 25%, transparent);
-      transform: translateY(-1px);
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
     }
   }
 
@@ -120,8 +116,9 @@ onClickOutside(root, () => {
   }
 
   &__trigger-label {
-    min-width: 1.5rem;
-    letter-spacing: 0.08em;
+    min-width: 1.25rem;
+    font-size: var(--text-xs);
+    letter-spacing: 0.04em;
   }
 
   &__caret {
@@ -140,8 +137,8 @@ onClickOutside(root, () => {
     max-width: calc(100vw - var(--space-6));
     padding: var(--space-2);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
-    background-color: var(--color-surface);
+    border-radius: var(--radius-lg);
+    background-color: var(--color-surface-raised);
     box-shadow: var(--shadow-xl);
     z-index: var(--z-dropdown);
   }
@@ -161,7 +158,7 @@ onClickOutside(root, () => {
     width: 100%;
     padding: var(--space-2) var(--space-3);
     border: none;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
     background: transparent;
     color: var(--color-text-secondary);
     cursor: pointer;
@@ -178,8 +175,8 @@ onClickOutside(root, () => {
     }
 
     &--active {
-      background-color: color-mix(in srgb, var(--color-primary) 12%, var(--color-surface));
-      color: var(--color-primary);
+      background-color: var(--color-surface-hover);
+      color: var(--color-text-primary);
     }
   }
 

@@ -42,16 +42,16 @@ function formatMessage(message: string): string {
     :class="[`incident--${props.incident.severity}`, { 'incident--ongoing': isOngoing }]"
     :open="isOngoing">
     <summary class="incident__summary">
-      <span class="incident__severity">
+      <span class="incident__severity" aria-hidden="true">
         <AppIcon
-          :name="props.incident.severity === 'outage' ? 'ph:lightning-slash' : 'ph:warning'" />
+          :name="props.incident.severity === 'outage' ? 'ph:lightning-slash' : 'ph:warning'"
+          size="1rem" />
       </span>
       <span class="incident__main">
         <span class="incident__title">{{ displayTitle }}</span>
         <span class="incident__meta">
-          <span class="incident__tag">{{ props.serviceName }}</span>
+          <span class="incident__service">{{ props.serviceName }}</span>
           <span>{{ formatDateTime(props.incident.startedAt) }}</span>
-          <span>·</span>
           <span>{{ formatDuration(props.incident.startedAt, props.incident.resolvedAt) }}</span>
           <span class="incident__origin">
             {{
@@ -63,6 +63,7 @@ function formatMessage(message: string): string {
         </span>
       </span>
       <span class="incident__state" :class="{ 'incident__state--ongoing': isOngoing }">
+        <span class="incident__state-dot" aria-hidden="true" />
         {{ $t(isOngoing ? 'status.incidents.ongoing' : 'status.incidents.resolved') }}
       </span>
       <AppIcon name="ph:caret-down" class="incident__caret" />
@@ -95,9 +96,13 @@ function formatMessage(message: string): string {
       </dl>
 
       <ol class="incident__timeline">
-        <li v-for="update in updates" :key="update.id" class="incident__update">
-          <span class="incident__node" />
-          <div>
+        <li
+          v-for="(update, index) in updates"
+          :key="update.id"
+          class="incident__update"
+          :class="{ 'incident__update--latest': index === 0 }">
+          <span class="incident__node" aria-hidden="true" />
+          <div class="incident__entry">
             <p class="incident__phase">
               <strong>{{ $t(`status.incidents.phase.${update.phase}`) }}</strong>
               <time :datetime="update.timestamp">{{ formatDateTime(update.timestamp) }}</time>
@@ -113,21 +118,13 @@ function formatMessage(message: string): string {
 <style scoped lang="scss">
 .incident {
   --tone: var(--color-warning);
-  --tone-soft: var(--color-warning-light);
 
-  background: var(--color-surface);
-  border: 1px solid var(--color-border);
-  border-left: 3px solid var(--tone);
-  border-radius: var(--radius-lg);
-  transition: border-color var(--transition-fast);
+  & + & {
+    border-top: 1px solid var(--color-border);
+  }
 
   &--outage {
     --tone: var(--color-danger);
-    --tone-soft: var(--color-danger-light);
-  }
-
-  &--ongoing {
-    background: linear-gradient(120deg, var(--tone-soft), transparent 60%), var(--color-surface);
   }
 
   &[open] &__caret {
@@ -138,12 +135,21 @@ function formatMessage(message: string): string {
     display: flex;
     gap: var(--space-4);
     align-items: center;
-    padding: var(--space-4) var(--space-5);
+    padding: var(--space-4) var(--space-6);
     cursor: pointer;
     list-style: none;
+    transition: background var(--transition-fast);
 
     &::-webkit-details-marker {
       display: none;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, var(--color-surface-hover) 60%, transparent);
+    }
+
+    &:focus-visible {
+      outline-offset: -2px;
     }
   }
 
@@ -151,56 +157,83 @@ function formatMessage(message: string): string {
     display: grid;
     flex-shrink: 0;
     place-items: center;
-    width: 2.25rem;
-    height: 2.25rem;
-    color: var(--tone);
-    background: var(--tone-soft);
+    width: 2rem;
+    height: 2rem;
+    color: var(--color-text-secondary);
+    background: var(--color-surface-hover);
     border-radius: var(--radius-md);
+  }
+
+  &--ongoing &__severity {
+    color: var(--tone);
+    background: color-mix(in srgb, var(--tone) 12%, transparent);
   }
 
   &__main {
     display: flex;
     flex: 1;
     flex-direction: column;
-    gap: var(--space-1);
+    gap: 2px;
     min-width: 0;
   }
 
   &__title {
-    font-family: var(--font-display);
+    font-size: var(--text-sm);
     font-weight: var(--font-weight-semibold);
   }
 
   &__meta {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-1) var(--space-2);
+    gap: 0 var(--space-2);
     align-items: center;
-    font-family: var(--font-mono);
     font-size: var(--text-xs);
     color: var(--color-text-secondary);
+
+    > span + span::before {
+      margin-right: var(--space-2);
+      color: var(--color-text-disabled);
+      content: '·';
+    }
   }
 
-  &__tag {
-    padding: 0 var(--space-2);
-    color: var(--tone);
-    background: var(--tone-soft);
-    border-radius: var(--radius-sm);
+  &__service {
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-primary);
   }
 
   &__origin {
-    color: var(--color-text-disabled);
+    color: var(--color-text-secondary);
   }
 
   &__state {
+    display: inline-flex;
     flex-shrink: 0;
+    gap: 0.375rem;
+    align-items: center;
+    padding: 2px var(--space-2);
     font-size: var(--text-xs);
-    font-weight: var(--font-weight-semibold);
-    color: var(--color-success);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
 
     &--ongoing {
       color: var(--tone);
+      border-color: color-mix(in srgb, var(--tone) 35%, transparent);
     }
+  }
+
+  &__state-dot {
+    width: 0.375rem;
+    height: 0.375rem;
+    background: var(--color-success);
+    border-radius: var(--radius-full);
+  }
+
+  &__state--ongoing &__state-dot {
+    background: var(--tone);
+    animation: blink 1.6s ease-in-out infinite;
   }
 
   &__caret {
@@ -212,36 +245,35 @@ function formatMessage(message: string): string {
   &__body {
     display: flex;
     flex-direction: column;
-    gap: var(--space-5);
-    padding: 0 var(--space-5) var(--space-5);
+    gap: var(--space-6);
+    padding: var(--space-2) var(--space-6) var(--space-6)
+      calc(var(--space-6) + 2rem + var(--space-4));
   }
 
   &__facts {
     display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(9rem, 1fr));
-    gap: var(--space-3);
-    padding: var(--space-3) var(--space-4);
-    background: color-mix(in srgb, var(--color-text-primary) 4%, transparent);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-md);
+    grid-template-columns: repeat(auto-fit, minmax(8.5rem, 1fr));
+    gap: var(--space-4);
+    padding-bottom: var(--space-5);
+    border-bottom: 1px solid var(--color-border);
 
     dt {
-      font-size: 0.6875rem;
-      color: var(--color-text-disabled);
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
+      font-size: var(--text-xs);
+      color: var(--color-text-secondary);
     }
 
     dd {
-      font-family: var(--font-mono);
-      font-size: var(--text-xs);
+      margin-top: 2px;
+      font-size: var(--text-sm);
+      font-weight: var(--font-weight-medium);
+      font-variant-numeric: tabular-nums;
     }
   }
 
   &__timeline {
     display: flex;
     flex-direction: column;
-    gap: var(--space-4);
+    gap: var(--space-5);
     padding: 0;
     margin: 0;
     list-style: none;
@@ -254,9 +286,9 @@ function formatMessage(message: string): string {
 
     &:not(:last-child)::before {
       position: absolute;
-      top: 1.1rem;
-      bottom: -1rem;
-      left: 0.3125rem;
+      top: 1.125rem;
+      bottom: calc(var(--space-5) * -1 + 0.25rem);
+      left: 0.21875rem;
       width: 1px;
       content: '';
       background: var(--color-border);
@@ -266,24 +298,42 @@ function formatMessage(message: string): string {
   &__node {
     z-index: 1;
     flex-shrink: 0;
-    width: 0.625rem;
-    height: 0.625rem;
-    margin-top: 0.4rem;
-    background: var(--tone);
+    width: 0.5rem;
+    height: 0.5rem;
+    margin-top: 0.4375rem;
+    background: var(--color-surface);
+    border: 1.5px solid var(--color-text-disabled);
     border-radius: var(--radius-full);
+  }
+
+  &__update--latest &__node {
+    background: var(--tone);
+    border-color: var(--tone);
+  }
+
+  &--ongoing &__update--latest &__node {
+    box-shadow: 0 0 0 3px color-mix(in srgb, var(--tone) 20%, transparent);
+  }
+
+  &__entry {
+    min-width: 0;
   }
 
   &__phase {
     display: flex;
     flex-wrap: wrap;
-    gap: var(--space-3);
+    gap: var(--space-1) var(--space-3);
     align-items: baseline;
     font-size: var(--text-sm);
 
+    strong {
+      font-weight: var(--font-weight-semibold);
+    }
+
     time {
-      font-family: var(--font-mono);
       font-size: var(--text-xs);
-      color: var(--color-text-disabled);
+      color: var(--color-text-secondary);
+      font-variant-numeric: tabular-nums;
     }
   }
 
@@ -293,6 +343,43 @@ function formatMessage(message: string): string {
     line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
     white-space: pre-line;
+    overflow-wrap: anywhere;
+  }
+}
+
+@keyframes blink {
+  50% {
+    opacity: 0.4;
+  }
+}
+
+@media (max-width: 640px) {
+  .incident__summary {
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    padding: var(--space-4);
+  }
+
+  .incident__main {
+    flex-basis: calc(100% - 2rem - var(--space-3) * 2 - 1rem);
+  }
+
+  .incident__state {
+    margin-left: calc(2rem + var(--space-3));
+  }
+
+  .incident__caret {
+    display: none;
+  }
+
+  .incident__body {
+    padding: var(--space-1) var(--space-4) var(--space-5);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .incident__state-dot {
+    animation: none !important;
   }
 }
 </style>

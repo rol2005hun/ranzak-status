@@ -1,6 +1,7 @@
 {
   "brand": "ranzak.dev status",
   "pageTitle": "System status",
+  "servicesTitle": "Services",
   "nav": {
     "status": "Status",
     "admin": "Manage",
@@ -76,7 +77,7 @@
     "durationSeconds": "under a minute"
   },
   "footer": {
-    "refreshing": "Updates automatically every 30 seconds",
+    "refreshing": "Updates automatically every 60 seconds",
     "generated": "Last update {time}"
   },
   "admin": {
@@ -105,7 +106,14 @@
     "deleted": "Incident deleted.",
     "confirmDelete": "Delete this incident permanently?",
     "empty": "No incidents yet.",
-    "failed": "Something went wrong. Please try again."
+    "failed": "Something went wrong. Please try again.",
+    "editTitle": "Edit title",
+    "save": "Save",
+    "cancel": "Cancel",
+    "editUpdate": "Edit update",
+    "titleUpdated": "Title updated.",
+    "updateEdited": "Update saved.",
+    "timeline": "Timeline"
   },
   "stats": {
     "uptime": "90-day uptime",

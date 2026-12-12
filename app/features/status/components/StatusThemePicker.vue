@@ -65,21 +65,27 @@ onClickOutside(root, () => {
     display: inline-flex;
     gap: var(--space-1);
     align-items: center;
-    padding: var(--space-2) var(--space-3);
-    color: var(--color-text-primary);
+    height: 2rem;
+    padding: 0 var(--space-2);
+    font-size: var(--text-sm);
+    color: var(--color-text-secondary);
     cursor: pointer;
-    background: var(--color-surface);
-    border: 1px solid var(--color-border);
-    border-radius: var(--radius-full);
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: var(--radius-md);
     transition:
-      border-color var(--transition-fast),
-      box-shadow var(--transition-fast);
+      color var(--transition-fast),
+      background var(--transition-fast);
 
     &:hover,
+    &[aria-expanded='true'] {
+      color: var(--color-text-primary);
+      background: var(--color-surface-hover);
+    }
+
     &:focus-visible {
-      outline: none;
-      border-color: var(--color-primary);
-      box-shadow: 0 0 0 3px var(--color-ring);
+      outline: 2px solid var(--color-ring);
+      outline-offset: 2px;
     }
   }
 
@@ -102,9 +108,9 @@ onClickOutside(root, () => {
     grid-template-columns: repeat(2, minmax(8.5rem, 1fr));
     gap: var(--space-1);
     padding: var(--space-2);
-    background: var(--color-surface);
+    background: var(--color-surface-raised);
     border: 1px solid var(--color-border);
-    border-radius: var(--radius-xl);
+    border-radius: var(--radius-lg);
     box-shadow: var(--shadow-xl);
   }
 
@@ -120,7 +126,7 @@ onClickOutside(root, () => {
     cursor: pointer;
     background: transparent;
     border: 1px solid transparent;
-    border-radius: var(--radius-lg);
+    border-radius: var(--radius-md);
 
     &:hover {
       color: var(--color-text-primary);
@@ -129,7 +135,7 @@ onClickOutside(root, () => {
 
     &--active {
       color: var(--color-text-primary);
-      border-color: var(--color-primary);
+      background: var(--color-surface-hover);
     }
   }
 

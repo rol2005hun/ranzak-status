@@ -1,6 +1,6 @@
 import type { StatusPayload } from '../types/status.types';
 
-const REFRESH_INTERVAL_MS = 30_000;
+const REFRESH_INTERVAL_MS = 60_000;
 
 export function useStatus() {
   const store = useStatusStore();

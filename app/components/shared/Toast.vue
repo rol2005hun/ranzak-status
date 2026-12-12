@@ -100,28 +100,30 @@ const { toasts, remove } = useToast();
   border-radius: var(--toast-radius, var(--radius-lg));
   box-shadow: var(--toast-shadow, var(--shadow-lg));
   pointer-events: auto;
-  border: 1px solid;
+  background-color: var(--color-surface-raised);
+  border: 1px solid var(--color-border);
+  color: var(--color-text-primary);
 
   &--success {
-    background-color: var(--color-success-light);
-    border-color: var(--color-success);
+    background-color: color-mix(in srgb, var(--color-success) 14%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
     color: var(--color-success);
   }
 
   &--danger {
-    background-color: var(--color-danger-light);
-    border-color: var(--color-danger);
+    background-color: color-mix(in srgb, var(--color-danger) 14%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
     color: var(--color-danger);
   }
 
   &--warning {
-    background-color: var(--color-warning-light);
-    border-color: var(--color-warning);
+    background-color: color-mix(in srgb, var(--color-warning) 14%, var(--color-surface-raised));
+    border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
     color: var(--color-warning);
   }
 
   &--info {
-    background-color: var(--color-surface);
+    background-color: var(--color-surface-raised);
     border-color: var(--color-border);
     color: var(--color-text-primary);
   }
