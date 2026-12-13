@@ -66,6 +66,14 @@ export const MONITORS: MonitorConfig[] = [
     group: 'apps'
   },
   {
+    id: 'opnexus',
+    name: 'OpNexus',
+    url: 'https://opnexus.ranzak.dev',
+    description: 'opnexus.ranzak.dev',
+    icon: '/opnexus.webp',
+    group: 'apps'
+  },
+  {
     id: 'nuxt-boilerplate',
     name: 'Nuxt Boilerplate',
     url: 'https://nuxt-boilerplate.ranzak.dev',

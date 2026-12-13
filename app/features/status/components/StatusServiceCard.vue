@@ -44,7 +44,10 @@ const metrics = computed(() => [
 <template>
   <article class="service" :class="`service--${props.service.status}`">
     <header class="service__head">
-      <span class="service__icon" aria-hidden="true">
+      <span
+        class="service__icon"
+        :class="{ 'service__icon--image': props.service.icon.startsWith('/') }"
+        aria-hidden="true">
         <img
           v-if="props.service.icon.startsWith('/')"
           :src="props.service.icon"
@@ -177,12 +180,20 @@ const metrics = computed(() => [
     background: var(--color-surface-hover);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-md);
+
+    &--image {
+      overflow: visible;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
   }
 
   &__logo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    border-radius: var(--radius-md);
   }
 
   &__identity {

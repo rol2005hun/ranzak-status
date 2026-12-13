@@ -78,7 +78,10 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
       </NuxtLink>
 
       <div class="detail__identity">
-        <span class="detail__icon" aria-hidden="true">
+        <span
+          class="detail__icon"
+          :class="{ 'detail__icon--image': service.icon.startsWith('/') }"
+          aria-hidden="true">
           <img
             v-if="service.icon.startsWith('/')"
             :src="service.icon"
@@ -273,12 +276,20 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
     background: var(--color-surface);
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
+
+    &--image {
+      overflow: visible;
+      background: transparent;
+      border: none;
+      border-radius: 0;
+    }
   }
 
   &__logo {
     width: 100%;
     height: 100%;
-    object-fit: cover;
+    object-fit: contain;
+    border-radius: var(--radius-lg);
   }
 
   &__title {

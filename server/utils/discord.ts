@@ -30,13 +30,14 @@ const PHASE_LABELS: Record<string, string> = {
   resolved: 'Resolved'
 };
 
-function serviceLabel(serviceId: string): string {
-  const monitor = MONITORS.find((item) => item.id === serviceId);
-  return monitor ? `${monitor.name} (${monitor.description})` : serviceId;
+function serviceUrl(serviceId: string): string {
+  return `https://status.ranzak.dev/service/${encodeURIComponent(serviceId)}`;
 }
 
-function statusPageUrl(): string | undefined {
-  return 'https://status.ranzak.dev';
+function serviceLabel(serviceId: string): string {
+  const monitor = MONITORS.find((item) => item.id === serviceId);
+  const label = monitor ? `${monitor.name} (${monitor.description})` : serviceId;
+  return `[${label}](${serviceUrl(serviceId)})`;
 }
 
 async function sendEmbed(embed: DiscordEmbed): Promise<void> {
@@ -63,7 +64,7 @@ export function notifyIncidentOpened(incident: Incident): Promise<void> {
     title: incident.title,
     description: firstUpdate?.message ?? '',
     color: incident.severity === 'outage' ? COLOR_OUTAGE : COLOR_DEGRADED,
-    url: statusPageUrl(),
+    url: serviceUrl(incident.serviceId),
     timestamp: incident.startedAt,
     fields: [
       { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
@@ -92,7 +93,7 @@ export function notifyIncidentUpdate(
       : incident.severity === 'outage'
         ? COLOR_OUTAGE
         : COLOR_DEGRADED,
-    url: statusPageUrl(),
+    url: serviceUrl(incident.serviceId),
     timestamp: new Date().toISOString(),
     fields: [
       { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
@@ -109,7 +110,7 @@ export function notifyMaintenanceScheduled(maintenance: Maintenance): Promise<vo
     title: `Scheduled maintenance: ${maintenance.title}`,
     description: maintenance.message,
     color: COLOR_MAINTENANCE,
-    url: statusPageUrl(),
+    url: serviceUrl(maintenance.serviceId),
     timestamp: maintenance.createdAt,
     fields: [
       { name: 'Service', value: serviceLabel(maintenance.serviceId), inline: true },
