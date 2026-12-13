@@ -7,8 +7,26 @@ interface Props {
 }
 
 const props = defineProps<Props>();
+const { locale } = useI18n();
 const { formatDateTime } = useStatusFormat();
+const { translated, requestTranslations } = useAutoTranslate();
 const now = useState<number>('status-now', () => Date.now());
+
+function collectTexts(): string[] {
+  return props.maintenances.flatMap((item) => [item.title, item.message]);
+}
+
+onMounted(() => {
+  void requestTranslations(collectTexts());
+});
+
+watch(
+  [locale, () => props.maintenances],
+  () => {
+    void requestTranslations(collectTexts());
+  },
+  { deep: true }
+);
 
 function serviceName(id: string): string {
   return props.services.find((service) => service.id === id)?.name ?? id;
@@ -40,7 +58,7 @@ function stateOf(item: Maintenance): 'inProgress' | 'scheduled' {
         </span>
         <div class="maintenance__body">
           <div class="maintenance__top">
-            <h3 class="maintenance__title">{{ item.title }}</h3>
+            <h3 class="maintenance__title">{{ translated(item.title) }}</h3>
             <span class="maintenance__badge" :class="`maintenance__badge--${stateOf(item)}`">
               {{ $t(`status.maintenance.state.${stateOf(item)}`) }}
             </span>
@@ -49,7 +67,7 @@ function stateOf(item: Maintenance): 'inProgress' | 'scheduled' {
             <span class="maintenance__service">{{ serviceName(item.serviceId) }}</span>
             <span>{{ formatDateTime(item.startedAt) }} – {{ formatDateTime(item.endsAt) }}</span>
           </p>
-          <p class="maintenance__message">{{ item.message }}</p>
+          <p class="maintenance__message">{{ translated(item.message) }}</p>
         </div>
       </article>
     </div>

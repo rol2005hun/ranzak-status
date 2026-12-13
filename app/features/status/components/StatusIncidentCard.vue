@@ -7,22 +7,20 @@ interface Props {
 }
 
 const props = defineProps<Props>();
-const { t } = useI18n();
+const { t, locale } = useI18n();
 const { formatDateTime, formatDuration } = useStatusFormat();
+const { translated, requestTranslations } = useAutoTranslate();
 
 const isOngoing = computed(() => props.incident.resolvedAt === null);
 const updates = computed(() => [...props.incident.updates].reverse());
 const latest = computed(() => updates.value[0]);
 
-const displayTitle = computed(() => {
-  if (props.incident.automatic && props.incident.title.endsWith(' is unreachable')) {
-    return t('status.incidents.autoTitle', { service: props.serviceName });
-  }
-  return props.incident.title;
-});
+function isAutoTitle(title: string): boolean {
+  return props.incident.automatic && title.endsWith(' is unreachable');
+}
 
-function formatMessage(message: string): string {
-  if (!props.incident.automatic) return message;
+function autoMessage(message: string): string | null {
+  if (!props.incident.automatic) return null;
   if (message === 'The service is responding normally again.') {
     return t('status.incidents.autoResolved');
   }
@@ -32,8 +30,40 @@ function formatMessage(message: string): string {
   if (match && match[1] && match[2]) {
     return t('status.incidents.autoDetected', { count: match[1], reason: match[2] });
   }
-  return message;
+  return null;
 }
+
+const displayTitle = computed(() => {
+  if (isAutoTitle(props.incident.title)) {
+    return t('status.incidents.autoTitle', { service: props.serviceName });
+  }
+  return translated(props.incident.title);
+});
+
+function formatMessage(message: string): string {
+  return autoMessage(message) ?? translated(message);
+}
+
+function collectCustomTexts(): string[] {
+  const texts: string[] = [];
+  if (!isAutoTitle(props.incident.title)) texts.push(props.incident.title);
+  for (const update of props.incident.updates) {
+    if (autoMessage(update.message) === null) texts.push(update.message);
+  }
+  return texts;
+}
+
+onMounted(() => {
+  void requestTranslations(collectCustomTexts());
+});
+
+watch(
+  [locale, () => props.incident],
+  () => {
+    void requestTranslations(collectCustomTexts());
+  },
+  { deep: true }
+);
 </script>
 
 <template>
