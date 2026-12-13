@@ -133,7 +133,9 @@ export default defineNuxtConfig({
         'ph:arrow-left',
         'ph:lock',
         'ph:copy',
-        'ph:check'
+        'ph:check',
+        'ph:arrows-clockwise',
+        'ph:bell-ringing'
       ]
     }
   },

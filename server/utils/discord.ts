@@ -119,3 +119,40 @@ export function notifyMaintenanceScheduled(maintenance: Maintenance): Promise<vo
     footer: { text: 'ranzak.dev status' }
   });
 }
+
+export function notifySslExpiring(
+  serviceId: string,
+  validTo: string,
+  daysRemaining: number
+): Promise<void> {
+  const expiryUnix = Math.floor(new Date(validTo).getTime() / 1000);
+  const expired = daysRemaining <= 0;
+  return sendEmbed({
+    title: expired ? 'SSL certificate expired' : 'SSL certificate expiring soon',
+    description: expired
+      ? `The SSL certificate for ${serviceLabel(serviceId)} has expired or is invalid.`
+      : `The SSL certificate for ${serviceLabel(serviceId)} expires in **${daysRemaining} days**.`,
+    color: expired ? COLOR_OUTAGE : COLOR_DEGRADED,
+    url: serviceUrl(serviceId),
+    timestamp: new Date().toISOString(),
+    fields: [
+      { name: 'Service', value: serviceLabel(serviceId), inline: true },
+      { name: 'Expires', value: `<t:${expiryUnix}:D>`, inline: true }
+    ],
+    footer: { text: 'ranzak.dev status' }
+  });
+}
+
+export async function notifyTestMessage(): Promise<boolean> {
+  const { discordWebhookUrl } = useRuntimeConfig();
+  if (!discordWebhookUrl) return false;
+  await sendEmbed({
+    title: 'Test notification',
+    description: 'Discord webhook is connected and working properly.',
+    color: COLOR_RESOLVED,
+    url: 'https://status.ranzak.dev',
+    timestamp: new Date().toISOString(),
+    footer: { text: 'ranzak.dev status' }
+  });
+  return true;
+}

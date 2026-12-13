@@ -116,7 +116,12 @@
     "timeline": "Timeline",
     "confirmTitle": "Confirm deletion",
     "confirmDeleteUpdate": "Delete this timeline update permanently?",
-    "updateDeleted": "Update deleted."
+    "updateDeleted": "Update deleted.",
+    "checkNow": "Check now",
+    "checkDone": "All services checked.",
+    "discordTest": "Test Discord",
+    "discordTestSent": "Test message sent to Discord.",
+    "discordNotConfigured": "Discord webhook is not configured. Set NUXT_DISCORD_WEBHOOK_URL."
   },
   "stats": {
     "uptime": "90-day uptime",

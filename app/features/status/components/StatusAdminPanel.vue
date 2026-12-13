@@ -306,6 +306,26 @@ function confirmRemoveMaintenance(id: string): void {
     })
   );
 }
+
+function triggerCheckNow(): Promise<void> {
+  return guarded(async () => {
+    await admin.runCheckNow();
+    toast.success(t('status.admin.checkDone'));
+  });
+}
+
+async function triggerDiscordTest(): Promise<void> {
+  isBusy.value = true;
+  try {
+    await admin.sendDiscordTest();
+    toast.success(t('status.admin.discordTestSent'));
+  } catch (error: unknown) {
+    const code = (error as { statusCode?: number }).statusCode;
+    toast.danger(t(code === 503 ? 'status.admin.discordNotConfigured' : 'status.admin.failed'));
+  } finally {
+    isBusy.value = false;
+  }
+}
 </script>
 
 <template>
@@ -340,6 +360,16 @@ function confirmRemoveMaintenance(id: string): void {
 
       <template v-else>
         <div class="admin__bar">
+          <div class="admin__bar-actions">
+            <AppButton variant="secondary" size="sm" :loading="isBusy" @click="triggerCheckNow">
+              <AppIcon name="ph:arrows-clockwise" />
+              {{ $t('status.admin.checkNow') }}
+            </AppButton>
+            <AppButton variant="secondary" size="sm" :loading="isBusy" @click="triggerDiscordTest">
+              <AppIcon name="ph:bell-ringing" />
+              {{ $t('status.admin.discordTest') }}
+            </AppButton>
+          </div>
           <AppButton variant="ghost" @click="admin.lock">
             <AppIcon name="ph:lock-key" />
             {{ $t('status.admin.signOut') }}
@@ -861,7 +891,17 @@ function confirmRemoveMaintenance(id: string): void {
 
   &__bar {
     display: flex;
-    justify-content: flex-end;
+    flex-wrap: wrap;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  &__bar-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+    align-items: center;
   }
 
   &__heading {

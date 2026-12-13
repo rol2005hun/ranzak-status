@@ -105,6 +105,14 @@ export function useStatusAdmin() {
     await $fetch(`/api/admin/maintenances/${id}`, { method: 'DELETE', headers: headers() });
   }
 
+  async function runCheckNow(): Promise<void> {
+    await $fetch('/api/admin/check', { method: 'POST', headers: headers() });
+  }
+
+  async function sendDiscordTest(): Promise<void> {
+    await $fetch('/api/admin/discord-test', { method: 'POST', headers: headers() });
+  }
+
   return {
     isUnlocked,
     unlock,
@@ -117,6 +125,8 @@ export function useStatusAdmin() {
     removeIncident,
     createMaintenance,
     updateMaintenance,
-    removeMaintenance
+    removeMaintenance,
+    runCheckNow,
+    sendDiscordTest
   };
 }

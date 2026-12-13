@@ -116,7 +116,12 @@
     "timeline": "Idővonal",
     "confirmTitle": "Törlés megerősítése",
     "confirmDeleteUpdate": "Véglegesen törli ezt a bejegyzést az idővonalból?",
-    "updateDeleted": "A bejegyzés törölve."
+    "updateDeleted": "A bejegyzés törölve.",
+    "checkNow": "Ellenőrzés most",
+    "checkDone": "Minden szolgáltatás ellenőrizve.",
+    "discordTest": "Discord teszt",
+    "discordTestSent": "Teszt üzenet elküldve Discordra.",
+    "discordNotConfigured": "Nincs Discord webhook beállítva. Állítsa be a NUXT_DISCORD_WEBHOOK_URL értékét."
   },
   "stats": {
     "uptime": "90 napos rendelkezésre állás",

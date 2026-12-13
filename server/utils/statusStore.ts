@@ -1,6 +1,7 @@
 import { randomUUID } from 'node:crypto';
 
 import { notifyIncidentOpened, notifyIncidentUpdate } from '~~/server/utils/discord';
+import { checkSslAlerts } from '~~/server/utils/sslAlerts';
 import { invalidateStatusCache } from '~~/server/utils/statusPayload';
 import {
   FAILURES_BEFORE_INCIDENT,
@@ -272,4 +273,5 @@ export async function runAllChecks(): Promise<void> {
 
   await writeIncidents(incidents);
   await Promise.all(notifications.map((notify) => notify()));
+  void checkSslAlerts();
 }
