@@ -5,11 +5,12 @@ interface Props {
   active: Incident[];
   past: Incident[];
   services: ServiceSummary[];
+  loading?: boolean;
 }
 
 const VISIBLE_PAST = 4;
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { loading: false });
 const showAll = ref(false);
 
 const visiblePast = computed(() =>
@@ -25,10 +26,23 @@ function serviceName(id: string): string {
   <section class="incidents">
     <header class="incidents__head">
       <h2 class="incidents__heading">{{ $t('status.incidents.title') }}</h2>
-      <span class="incidents__count">{{ props.active.length + props.past.length }}</span>
+      <AppSkeleton :loading="props.loading" variant="pill" width="1.75rem" height="1.375rem" inline>
+        <span class="incidents__count">{{ props.active.length + props.past.length }}</span>
+      </AppSkeleton>
     </header>
 
-    <div v-if="props.active.length + props.past.length > 0" class="incidents__panel">
+    <div v-if="props.loading" class="incidents__panel" aria-hidden="true">
+      <div v-for="n in 2" :key="n" class="incidents__skeleton-row">
+        <div class="incidents__skeleton-top">
+          <AppSkeleton variant="text" width="42%" height="0.95rem" />
+          <AppSkeleton variant="pill" width="5rem" height="1.25rem" />
+        </div>
+        <AppSkeleton variant="text" width="30%" height="0.75rem" />
+        <AppSkeleton variant="text" :lines="2" width="85%" height="0.8rem" />
+      </div>
+    </div>
+
+    <div v-else-if="props.active.length + props.past.length > 0" class="incidents__panel">
       <StatusIncidentCard
         v-for="incident in props.active"
         :key="incident.id"
@@ -100,6 +114,24 @@ function serviceName(id: string): string {
     border: 1px solid var(--color-border);
     border-radius: var(--radius-lg);
     box-shadow: var(--shadow-sm);
+  }
+
+  &__skeleton-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding: var(--space-4) var(--space-5);
+
+    & + & {
+      border-top: 1px solid var(--color-border);
+    }
+  }
+
+  &__skeleton-top {
+    display: flex;
+    gap: var(--space-3);
+    align-items: center;
+    justify-content: space-between;
   }
 
   &__empty {

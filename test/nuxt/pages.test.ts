@@ -42,9 +42,11 @@ describe('App & Pages', () => {
     expect(wrapper.exists()).toBe(true);
   });
 
-  it('renders index.vue without crashing', async () => {
+  it('renders index.vue with skeletons while loading', async () => {
+    clearNuxtData('status-payload');
     const wrapper = await mountSuspended(IndexPage);
     expect(wrapper.exists()).toBe(true);
+    expect(wrapper.find('.app-skeleton').exists()).toBe(true);
   });
 
   it('renders the login page', async () => {

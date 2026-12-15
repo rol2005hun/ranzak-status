@@ -5,8 +5,10 @@ const REFRESH_INTERVAL_MS = 60_000;
 export function useStatus() {
   const store = useStatusStore();
 
-  const asyncData = useAsyncData<StatusPayload>('status-payload', () =>
-    $fetch<StatusPayload>('/api/status')
+  const asyncData = useLazyAsyncData<StatusPayload>(
+    'status-payload',
+    () => $fetch<StatusPayload>('/api/status'),
+    { server: false }
   );
 
   watch(
@@ -23,12 +25,7 @@ export function useStatus() {
     }, REFRESH_INTERVAL_MS);
   }
 
-  const ready = asyncData.then((res) => {
-    if (res.data.value) store.load(res.data.value);
-  });
-
   return {
-    ready,
     services: computed(() => store.services),
     overall: computed(() => store.overall),
     generatedAt: computed(() => store.generatedAt),
@@ -38,7 +35,9 @@ export function useStatus() {
     pastIncidents: computed(() => store.pastIncidents),
     maintenances: computed(() => store.maintenances),
     isLoaded: computed(() => store.isLoaded),
+    isLoading: computed(() => !store.isLoaded && !asyncData.error.value),
     isRefreshing: computed(() => asyncData.status.value === 'pending'),
+    error: asyncData.error,
     refresh: asyncData.refresh
   };
 }

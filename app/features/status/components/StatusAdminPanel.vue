@@ -12,6 +12,7 @@ interface Props {
   services: ServiceSummary[];
   incidents: Incident[];
   maintenances: Maintenance[];
+  loading?: boolean;
 }
 
 interface PendingConfirm {
@@ -20,7 +21,7 @@ interface PendingConfirm {
   action: () => Promise<void>;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { loading: false });
 const emit = defineEmits<{ changed: [] }>();
 
 const { t } = useI18n();
@@ -333,7 +334,10 @@ async function triggerDiscordTest(): Promise<void> {
     <ClientOnly>
       <template #fallback>
         <div class="admin__card admin__loading" aria-busy="true">
-          <AppSpinner />
+          <AppSkeleton variant="circle" width="3rem" height="3rem" />
+          <AppSkeleton variant="text" width="16rem" height="1rem" />
+          <AppSkeleton width="100%" height="2.5rem" radius="md" />
+          <AppSkeleton width="8rem" height="2.25rem" radius="md" />
         </div>
       </template>
 
@@ -600,7 +604,15 @@ async function triggerDiscordTest(): Promise<void> {
           </template>
         </article>
 
-        <p v-if="props.incidents.length === 0" class="admin__empty">
+        <template v-if="props.loading">
+          <article v-for="n in 2" :key="n" class="admin__card" aria-hidden="true">
+            <AppSkeleton variant="text" width="45%" height="1.125rem" />
+            <AppSkeleton variant="text" width="35%" height="0.8rem" />
+            <AppSkeleton variant="text" :lines="2" width="90%" height="0.85rem" />
+          </article>
+        </template>
+
+        <p v-else-if="props.incidents.length === 0" class="admin__empty">
           {{ $t('status.admin.empty') }}
         </p>
 

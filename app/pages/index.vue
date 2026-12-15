@@ -15,7 +15,7 @@ const GROUP_ORDER: ServiceGroup[] = ['core', 'apps', 'archive'];
 
 const { t } = useI18n();
 const {
-  ready,
+  isLoading,
   services,
   overall,
   generatedAt,
@@ -25,8 +25,6 @@ const {
   pastIncidents,
   maintenances
 } = useStatus();
-
-await ready;
 
 useHead({ title: t('status.pageTitle') });
 
@@ -112,7 +110,8 @@ function clearFilters(): void {
       :overall="overall"
       :generated-at="generatedAt"
       :stats="stats"
-      :interval-seconds="checkIntervalSeconds" />
+      :interval-seconds="checkIntervalSeconds"
+      :loading="isLoading" />
 
     <StatusMaintenanceList :maintenances="activeAndUpcomingMaintenances" :services="services" />
 
@@ -120,10 +119,24 @@ function clearFilters(): void {
       <header class="page__toolbar">
         <div class="page__head">
           <h2 class="page__heading">{{ $t('status.servicesTitle') }}</h2>
-          <span v-if="services.length > 0" class="page__count">{{ services.length }}</span>
+          <AppSkeleton v-if="isLoading" variant="pill" width="1.75rem" height="1.375rem" inline />
+          <span v-else-if="services.length > 0" class="page__count">{{ services.length }}</span>
         </div>
 
-        <div v-if="services.length > 0" class="page__controls">
+        <div v-if="isLoading" class="page__controls" aria-hidden="true">
+          <div class="page__filters">
+            <AppSkeleton variant="pill" width="3.75rem" height="2rem" />
+            <AppSkeleton variant="pill" width="7rem" height="2rem" />
+            <AppSkeleton variant="pill" width="6rem" height="2rem" />
+            <AppSkeleton variant="pill" width="5rem" height="2rem" />
+          </div>
+          <div class="page__sort-search">
+            <AppSkeleton variant="pill" width="8.5rem" height="2rem" />
+            <AppSkeleton variant="pill" width="13.5rem" height="2rem" />
+          </div>
+        </div>
+
+        <div v-else-if="services.length > 0" class="page__controls">
           <div class="page__filters" role="group" :aria-label="$t('status.filter.label')">
             <button
               v-for="option in filterOptions"
@@ -172,8 +185,18 @@ function clearFilters(): void {
         </div>
       </header>
 
-      <div v-if="services.length === 0" class="page__services">
-        <StatusServiceSkeleton v-for="n in 4" :key="n" />
+      <div v-if="isLoading" class="page__groups" aria-hidden="true">
+        <section v-for="groupIndex in 2" :key="groupIndex" class="page__group">
+          <header class="page__group-head">
+            <AppSkeleton variant="text" width="3.75rem" height="1rem" />
+          </header>
+          <div class="page__services">
+            <StatusServiceSkeleton v-for="n in 4" :key="n" />
+          </div>
+        </section>
+      </div>
+      <div v-else-if="services.length === 0" class="page__empty">
+        <p>{{ $t('status.filter.noResults') }}</p>
       </div>
       <div v-else-if="filteredServices.length === 0" class="page__empty">
         <p>{{ $t('status.filter.noResults') }}</p>
@@ -205,7 +228,11 @@ function clearFilters(): void {
       </div>
     </section>
 
-    <StatusIncidentList :active="activeIncidents" :past="pastIncidents" :services="services" />
+    <StatusIncidentList
+      :active="activeIncidents"
+      :past="pastIncidents"
+      :services="services"
+      :loading="isLoading" />
   </div>
 </template>
 
@@ -311,17 +338,17 @@ function clearFilters(): void {
       border-color: var(--color-text-secondary);
     }
 
-    &--operational#{&}--active {
+    &--operational.page__chip--active {
       color: var(--color-success);
       border-color: color-mix(in srgb, var(--color-success) 45%, var(--color-border));
     }
 
-    &--degraded#{&}--active {
+    &--degraded.page__chip--active {
       color: var(--color-warning);
       border-color: color-mix(in srgb, var(--color-warning) 45%, var(--color-border));
     }
 
-    &--outage#{&}--active {
+    &--outage.page__chip--active {
       color: var(--color-danger);
       border-color: color-mix(in srgb, var(--color-danger) 45%, var(--color-border));
     }

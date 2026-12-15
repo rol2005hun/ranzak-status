@@ -6,9 +6,10 @@ interface Props {
   generatedAt: string | null;
   stats: StatusSummaryStats | null;
   intervalSeconds: number;
+  loading?: boolean;
 }
 
-const props = defineProps<Props>();
+const props = withDefaults(defineProps<Props>(), { loading: false });
 const { t } = useI18n();
 const { formatRelative, formatTime, formatPercent } = useStatusFormat();
 
@@ -24,16 +25,27 @@ const latency = computed<string>(() => {
   <section class="hero" :class="`hero--${props.overall}`" aria-live="polite">
     <div class="hero__top">
       <div class="hero__copy">
-        <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
-        <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
+        <AppSkeleton :loading="props.loading" width="min(25rem, 80vw)" height="2.5rem" radius="md">
+          <h1 class="hero__title">{{ $t(`status.overall.${props.overall}`) }}</h1>
+        </AppSkeleton>
+        <AppSkeleton
+          :loading="props.loading"
+          width="min(18rem, 75vw)"
+          height="1.25rem"
+          variant="text">
+          <p class="hero__hint">{{ $t(`status.overallHint.${props.overall}`) }}</p>
+        </AppSkeleton>
       </div>
 
       <div class="hero__aside">
-        <span class="hero__state">
-          <span class="hero__dot" aria-hidden="true" />
-          {{ $t(`status.state.${props.overall}`) }}
-        </span>
-        <p v-if="props.generatedAt" class="hero__meta">
+        <AppSkeleton :loading="props.loading" variant="pill" width="5.5rem" height="1.75rem">
+          <span class="hero__state">
+            <span class="hero__dot" aria-hidden="true" />
+            {{ $t(`status.state.${props.overall}`) }}
+          </span>
+        </AppSkeleton>
+        <AppSkeleton v-if="props.loading" variant="text" width="15rem" height="1rem" />
+        <p v-else-if="props.generatedAt" class="hero__meta">
           <span>
             {{ $t('status.footer.generated', { time: formatRelative(props.generatedAt) }) }}
           </span>
@@ -45,19 +57,35 @@ const latency = computed<string>(() => {
     <dl class="hero__stats">
       <div class="hero__stat">
         <dt>{{ $t('status.stats.uptime') }}</dt>
-        <dd>{{ formatPercent(props.stats?.uptime ?? null) }}</dd>
+        <dd>
+          <AppSkeleton :loading="props.loading" variant="text" width="4.5rem" height="1.625rem">
+            {{ formatPercent(props.stats?.uptime ?? null) }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="hero__stat">
         <dt>{{ $t('status.stats.response') }}</dt>
-        <dd>{{ latency }}</dd>
+        <dd>
+          <AppSkeleton :loading="props.loading" variant="text" width="4.25rem" height="1.625rem">
+            {{ latency }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="hero__stat">
         <dt>{{ $t('status.stats.incidents') }}</dt>
-        <dd>{{ props.stats?.incidentCount ?? 0 }}</dd>
+        <dd>
+          <AppSkeleton :loading="props.loading" variant="text" width="1.75rem" height="1.625rem">
+            {{ props.stats?.incidentCount ?? 0 }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="hero__stat">
         <dt>{{ $t('status.stats.nextCheck') }}</dt>
-        <dd>{{ $t('status.stats.every', { seconds: props.intervalSeconds }) }}</dd>
+        <dd>
+          <AppSkeleton :loading="props.loading" variant="text" width="5.5rem" height="1.625rem">
+            {{ $t('status.stats.every', { seconds: props.intervalSeconds }) }}
+          </AppSkeleton>
+        </dd>
       </div>
     </dl>
   </section>

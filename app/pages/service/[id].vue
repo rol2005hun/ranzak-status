@@ -5,18 +5,22 @@ definePageMeta({ layout: 'status' });
 
 const route = useRoute();
 const { t } = useI18n();
+const statusStore = useStatusStore();
 const { formatDate, formatPercent, formatRelative } = useStatusFormat();
 
 const serviceId = computed(() => String(route.params.id ?? ''));
 
-const { data, error, refresh } = await useAsyncData<ServiceDetailPayload>(
+const { data, error, status, refresh } = useLazyAsyncData<ServiceDetailPayload>(
   () => `service-detail-${serviceId.value}`,
-  () => $fetch<ServiceDetailPayload>(`/api/service/${serviceId.value}`)
+  () => $fetch<ServiceDetailPayload>(`/api/service/${serviceId.value}`),
+  { server: false, watch: [serviceId] }
 );
 
-if (error.value || !data.value) {
-  throw createError({ statusCode: 404, statusMessage: 'Service not found' });
-}
+watch(error, (next) => {
+  if (next) {
+    showError(createError({ statusCode: 404, statusMessage: 'Service not found' }));
+  }
+});
 
 if (import.meta.client) {
   useIntervalFn(() => {
@@ -24,8 +28,19 @@ if (import.meta.client) {
   }, 60_000);
 }
 
-const detail = computed(() => data.value);
-const service = computed(() => detail.value?.service ?? null);
+const detail = computed(() => data.value ?? null);
+const service = computed(
+  () =>
+    detail.value?.service ??
+    statusStore.services.find((item) => item.id === serviceId.value) ??
+    null
+);
+const isDetailLoading = computed(
+  () => !detail.value && !error.value && status.value !== 'error'
+);
+const isServiceLoading = computed(
+  () => !service.value && !error.value && status.value !== 'error'
+);
 
 const activeIncidents = computed(
   () => detail.value?.incidents.filter((item) => item.resolvedAt === null) ?? []
@@ -70,7 +85,7 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
 </script>
 
 <template>
-  <div v-if="service && detail" class="detail" :class="`detail--${service.status}`">
+  <div class="detail" :class="service ? `detail--${service.status}` : 'detail--unknown'">
     <header class="detail__head">
       <NuxtLink to="/" class="detail__back">
         <AppIcon name="ph:arrow-left" size="0.95rem" />
@@ -78,38 +93,58 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
       </NuxtLink>
 
       <div class="detail__identity">
-        <span
-          class="detail__icon"
-          :class="{ 'detail__icon--image': service.icon.startsWith('/') }"
-          aria-hidden="true">
-          <img
-            v-if="service.icon.startsWith('/')"
-            :src="service.icon"
-            :alt="service.name"
-            class="detail__logo" />
-          <AppIcon v-else :name="service.icon" size="1.5rem" />
-        </span>
-        <div>
-          <h1 class="detail__title">{{ service.name }}</h1>
-          <a
-            class="detail__url"
-            :href="service.url"
-            target="_blank"
-            rel="noopener noreferrer"
-            :aria-label="$t('status.service.visit', { name: service.name })">
-            <span>{{ service.description }}</span>
-            <AppIcon name="ph:arrow-up-right" size="0.85rem" />
-          </a>
+        <AppSkeleton
+          :value="service"
+          width="3rem"
+          height="3rem"
+          radius="lg"
+          class="detail__icon-sk">
+          <span
+            v-if="service"
+            class="detail__icon"
+            :class="{ 'detail__icon--image': service.icon.startsWith('/') }"
+            aria-hidden="true">
+            <img
+              v-if="service.icon.startsWith('/')"
+              :src="service.icon"
+              :alt="service.name"
+              class="detail__logo" />
+            <AppIcon v-else :name="service.icon" size="1.5rem" />
+          </span>
+        </AppSkeleton>
+        <div class="detail__identity-copy">
+          <AppSkeleton :value="service" width="11rem" height="1.875rem" radius="md">
+            <h1 v-if="service" class="detail__title">{{ service.name }}</h1>
+          </AppSkeleton>
+          <AppSkeleton :value="service" variant="text" width="9rem" height="0.875rem">
+            <a
+              v-if="service"
+              class="detail__url"
+              :href="service.url"
+              target="_blank"
+              rel="noopener noreferrer"
+              :aria-label="$t('status.service.visit', { name: service.name })">
+              <span>{{ service.description }}</span>
+              <AppIcon name="ph:arrow-up-right" size="0.85rem" />
+            </a>
+          </AppSkeleton>
         </div>
       </div>
 
-      <span class="detail__pill">
-        <span class="detail__dot" aria-hidden="true" />
-        {{ $t(`status.state.${service.status}`) }}
-      </span>
+      <AppSkeleton
+        :value="service"
+        variant="pill"
+        width="6.75rem"
+        height="1.875rem"
+        class="detail__pill-sk">
+        <span v-if="service" class="detail__pill">
+          <span class="detail__dot" aria-hidden="true" />
+          {{ $t(`status.state.${service.status}`) }}
+        </span>
+      </AppSkeleton>
     </header>
 
-    <p v-if="service.lastError && service.status !== 'operational'" class="detail__error">
+    <p v-if="service?.lastError && service.status !== 'operational'" class="detail__error">
       <AppIcon name="ph:warning-circle" size="1rem" />
       <span>{{ service.lastError }}</span>
     </p>
@@ -117,30 +152,50 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
     <dl class="detail__stats">
       <div class="detail__stat">
         <dt>{{ $t('status.metrics.response') }}</dt>
-        <dd>{{ ms(service.latencyMs) }}</dd>
+        <dd>
+          <AppSkeleton :loading="isServiceLoading" variant="text" width="4.5rem" height="1.5rem">
+            {{ ms(service?.latencyMs) }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="detail__stat">
         <dt>{{ $t('status.detail.min') }}</dt>
-        <dd>{{ ms(detail.minLatencyMs) }}</dd>
+        <dd>
+          <AppSkeleton :loading="isDetailLoading" variant="text" width="4.5rem" height="1.5rem">
+            {{ ms(detail?.minLatencyMs) }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="detail__stat">
         <dt>{{ $t('status.metrics.average') }}</dt>
-        <dd>{{ ms(service.avgLatencyMs) }}</dd>
+        <dd>
+          <AppSkeleton :loading="isServiceLoading" variant="text" width="4.5rem" height="1.5rem">
+            {{ ms(service?.avgLatencyMs) }}
+          </AppSkeleton>
+        </dd>
       </div>
       <div class="detail__stat">
         <dt>{{ $t('status.metrics.peak') }}</dt>
-        <dd>{{ ms(service.maxLatencyMs) }}</dd>
+        <dd>
+          <AppSkeleton :loading="isServiceLoading" variant="text" width="4.5rem" height="1.5rem">
+            {{ ms(service?.maxLatencyMs) }}
+          </AppSkeleton>
+        </dd>
       </div>
     </dl>
 
     <section class="detail__card">
       <div class="detail__card-head">
         <h2 class="detail__section-title">{{ $t('status.metrics.lastHour') }}</h2>
-        <span v-if="service.lastCheckedAt" class="detail__meta">
-          {{ $t('status.service.lastChecked', { time: formatRelative(service.lastCheckedAt) }) }}
-        </span>
+        <AppSkeleton :loading="isServiceLoading" variant="text" width="8.5rem" height="0.875rem">
+          <span v-if="service?.lastCheckedAt" class="detail__meta">
+            {{ $t('status.service.lastChecked', { time: formatRelative(service.lastCheckedAt) }) }}
+          </span>
+        </AppSkeleton>
       </div>
-      <StatusServiceDetailChart :points="detail.latencyPoints" />
+      <AppSkeleton :loading="isDetailLoading" width="100%" height="12rem" radius="md">
+        <StatusServiceDetailChart v-if="detail" :points="detail.latencyPoints" />
+      </AppSkeleton>
     </section>
 
     <section class="detail__card">
@@ -149,19 +204,45 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
         <div class="detail__uptimes">
           <span>
             {{ $t('status.metrics.days7') }}:
-            <strong>{{ formatPercent(service.uptime7) }}</strong>
+            <AppSkeleton
+              :loading="isServiceLoading"
+              variant="text"
+              width="3.25rem"
+              height="0.875rem"
+              inline>
+              <strong>{{ formatPercent(service?.uptime7 ?? null) }}</strong>
+            </AppSkeleton>
           </span>
           <span>
             {{ $t('status.metrics.days30') }}:
-            <strong>{{ formatPercent(service.uptime30) }}</strong>
+            <AppSkeleton
+              :loading="isServiceLoading"
+              variant="text"
+              width="3.25rem"
+              height="0.875rem"
+              inline>
+              <strong>{{ formatPercent(service?.uptime30 ?? null) }}</strong>
+            </AppSkeleton>
           </span>
           <span>
             {{ $t('status.metrics.days90') }}:
-            <strong>{{ formatPercent(service.uptime) }}</strong>
+            <AppSkeleton
+              :loading="isServiceLoading"
+              variant="text"
+              width="3.25rem"
+              height="0.875rem"
+              inline>
+              <strong>{{ formatPercent(service?.uptime ?? null) }}</strong>
+            </AppSkeleton>
           </span>
         </div>
       </div>
-      <StatusUptimeBar :days="service.days" :summary="formatPercent(service.uptime)" />
+      <AppSkeleton :loading="isServiceLoading" width="100%" height="2.75rem" radius="sm">
+        <StatusUptimeBar
+          v-if="service"
+          :days="service.days"
+          :summary="formatPercent(service.uptime)" />
+      </AppSkeleton>
     </section>
 
     <div class="detail__two-col">
@@ -170,7 +251,13 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
           <AppIcon name="ph:lock" size="1rem" />
           {{ $t('status.ssl.title') }}
         </h2>
-        <dl v-if="detail.ssl" class="detail__kv">
+        <div v-if="isDetailLoading" class="detail__kv" aria-hidden="true">
+          <div v-for="n in 3" :key="n" class="detail__kv-sk">
+            <AppSkeleton variant="text" width="4.5rem" height="0.75rem" />
+            <AppSkeleton variant="text" width="11rem" height="0.95rem" />
+          </div>
+        </div>
+        <dl v-else-if="detail?.ssl" class="detail__kv">
           <div>
             <dt>{{ $t('status.ssl.status') }}</dt>
             <dd :class="`detail__ssl--${sslTone}`">
@@ -195,13 +282,22 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
 
       <section class="detail__card">
         <h2 class="detail__section-title">{{ $t('status.detail.badgeTitle') }}</h2>
-        <img
-          :src="`/api/badge/${service.id}.svg`"
-          :alt="`${service.name} status badge`"
-          class="detail__badge-preview" />
+        <AppSkeleton :loading="isServiceLoading" width="9rem" height="20px" radius="sm">
+          <img
+            v-if="service"
+            :src="`/api/badge/${service.id}.svg`"
+            :alt="`${service.name} status badge`"
+            class="detail__badge-preview" />
+        </AppSkeleton>
         <div class="detail__copy-row">
-          <code class="detail__code">{{ badgeMarkdown }}</code>
-          <button type="button" class="detail__copy-btn" @click="copyBadge">
+          <AppSkeleton :loading="isServiceLoading" width="100%" height="2rem" radius="md">
+            <code class="detail__code">{{ badgeMarkdown }}</code>
+          </AppSkeleton>
+          <button
+            type="button"
+            class="detail__copy-btn"
+            :disabled="isServiceLoading"
+            @click="copyBadge">
             <AppIcon :name="copied ? 'ph:check' : 'ph:copy'" size="0.875rem" />
             <span>{{ $t(copied ? 'status.detail.copied' : 'status.detail.copy') }}</span>
           </button>
@@ -209,9 +305,16 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
       </section>
     </div>
 
-    <StatusMaintenanceList :maintenances="detail.maintenances" :services="[service]" />
+    <StatusMaintenanceList
+      v-if="detail && service"
+      :maintenances="detail.maintenances"
+      :services="[service]" />
 
-    <StatusIncidentList :active="activeIncidents" :past="pastIncidents" :services="[service]" />
+    <StatusIncidentList
+      :active="activeIncidents"
+      :past="pastIncidents"
+      :services="service ? [service] : []"
+      :loading="isDetailLoading" />
   </div>
 </template>
 
@@ -264,6 +367,26 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
     gap: var(--space-4);
     align-items: center;
     justify-self: center;
+  }
+
+  &__identity-copy {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+  }
+
+  &__icon-sk {
+    flex-shrink: 0;
+  }
+
+  &__pill-sk {
+    justify-self: end;
+  }
+
+  &__kv-sk {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
   }
 
   &__icon {

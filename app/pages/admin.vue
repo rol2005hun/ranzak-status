@@ -2,9 +2,7 @@
 definePageMeta({ layout: 'status' });
 
 const { t } = useI18n();
-const { ready, services, activeIncidents, pastIncidents, maintenances, refresh } = useStatus();
-
-await ready;
+const { isLoading, services, activeIncidents, pastIncidents, maintenances, refresh } = useStatus();
 
 const allIncidents = computed(() => [...activeIncidents.value, ...pastIncidents.value]);
 
@@ -22,6 +20,7 @@ useHead({ title: t('status.admin.title'), meta: [{ name: 'robots', content: 'noi
       :services="services"
       :incidents="allIncidents"
       :maintenances="maintenances"
+      :loading="isLoading"
       @changed="refresh" />
   </div>
 </template>
