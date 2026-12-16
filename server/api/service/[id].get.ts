@@ -1,13 +1,13 @@
-import { MONITORS } from '~~/server/utils/monitors';
 import { inspectSsl } from '~~/server/utils/ssl';
 import { buildStatusPayload } from '~~/server/utils/statusPayload';
-import { readRecord } from '~~/server/utils/statusStore';
+import { readMonitors, readRecord } from '~~/server/utils/statusStore';
 
 import type { ServiceDetailPayload } from '~~/app/features/status/types/status.types';
 
 export default defineEventHandler(async (event): Promise<ServiceDetailPayload> => {
   const id = getRouterParam(event, 'id');
-  const monitor = MONITORS.find((item) => item.id === id);
+  const monitors = await readMonitors();
+  const monitor = monitors.find((item) => item.id === id);
   if (!monitor) {
     throw createError({ statusCode: 404, statusMessage: 'Service not found' });
   }

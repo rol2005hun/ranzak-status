@@ -1,11 +1,16 @@
 import {
   CHECK_INTERVAL_MS,
   HISTORY_DAYS,
-  MONITORS,
   RESOLVED_INCIDENT_DAYS,
   FAILURES_BEFORE_INCIDENT
 } from '~~/server/utils/monitors';
-import { readIncidents, readMaintenances, readRecords } from '~~/server/utils/statusStore';
+import {
+  readIncidents,
+  readMaintenances,
+  readMonitors,
+  readRecords
+} from '~~/server/utils/statusStore';
+import { createSwrCache } from '~~/server/utils/swrCache';
 
 import type {
   DailyStat,
@@ -116,25 +121,20 @@ function buildService(
     incidentCount: own.length,
     lastCheckedAt: last?.timestamp ?? null,
     latencySeries: record.recent.map((check) => check.latencyMs ?? 0),
-    days: buildDays(record)
+    days: buildDays(record),
+    paused: Boolean(monitor.paused),
+    slowThresholdMs: monitor.slowThresholdMs,
+    failuresBeforeIncident: monitor.failuresBeforeIncident
   };
 }
 
-const PAYLOAD_CACHE_TTL_MS = 10_000;
+const PAYLOAD_FRESH_TTL_MS = 15_000;
+const PAYLOAD_STALE_TTL_MS = 120_000;
 
-let cachedPayload: { value: StatusPayload; expiresAt: number } | null = null;
-
-export function invalidateStatusCache(): void {
-  cachedPayload = null;
-}
-
-export async function buildStatusPayload(): Promise<StatusPayload> {
+async function computeStatusPayload(): Promise<StatusPayload> {
   const now = Date.now();
-  if (cachedPayload && cachedPayload.expiresAt > now) {
-    return cachedPayload.value;
-  }
-
-  const monitorIds = MONITORS.map((monitor) => monitor.id);
+  const monitors = await readMonitors();
+  const monitorIds = monitors.map((monitor) => monitor.id);
   const [incidents, maintenances, records] = await Promise.all([
     readIncidents(),
     readMaintenances(),
@@ -149,7 +149,7 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
     consecutiveFailures: 0,
     firstFailureAt: null
   };
-  const services = MONITORS.map((monitor) =>
+  const services = monitors.map((monitor) =>
     buildService(monitor, records[monitor.id] ?? empty, incidents)
   );
 
@@ -171,7 +171,7 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
   const withUptime = services.filter((service) => service.uptime !== null);
   const withLatency = services.filter((service) => service.avgLatencyMs !== null);
 
-  const payload: StatusPayload = {
+  return {
     overall,
     generatedAt: new Date().toISOString(),
     services,
@@ -195,6 +195,17 @@ export async function buildStatusPayload(): Promise<StatusPayload> {
       checkedServices: services.filter((service) => service.lastCheckedAt !== null).length
     }
   };
-  cachedPayload = { value: payload, expiresAt: now + PAYLOAD_CACHE_TTL_MS };
-  return payload;
+}
+
+const statusPayloadCache = createSwrCache(computeStatusPayload, {
+  freshTtlMs: PAYLOAD_FRESH_TTL_MS,
+  staleTtlMs: PAYLOAD_STALE_TTL_MS
+});
+
+export function invalidateStatusCache(): void {
+  statusPayloadCache.invalidate();
+}
+
+export function buildStatusPayload(): Promise<StatusPayload> {
+  return statusPayloadCache.get();
 }

@@ -78,6 +78,10 @@
   },
   "footer": {
     "refreshing": "60 másodpercenként automatikusan frissül",
+    "nextCheck": "Következő ellenőrzés: {seconds} mp",
+    "refreshNow": "Frissítés",
+    "rss": "RSS",
+    "subscribe": "Feliratkozás & Beágyazás",
     "generated": "Utolsó frissítés: {time}"
   },
   "admin": {
@@ -204,5 +208,94 @@
     "name": "Név (A–Z)",
     "uptime": "Uptime",
     "latency": "Válaszidő"
+  },
+  "sla": {
+    "title": "Havi SLA riport",
+    "subtitle": "Havi rendelkezésre állás, kiesések és incidensek letöltése JSON vagy CSV formátumban.",
+    "monthLabel": "Riport hónapja",
+    "exportJson": "JSON letöltés",
+    "exportCsv": "CSV letöltés"
+  },
+  "palette": {
+    "trigger": "Keresés…",
+    "placeholder": "Ugrás szolgáltatásra, műveletre vagy témára…",
+    "empty": "Nincs találat.",
+    "groups": {
+      "services": "Szolgáltatások",
+      "actions": "Műveletek",
+      "themes": "Témák"
+    },
+    "actions": {
+      "home": "Állapot áttekintés",
+      "admin": "Incidenskezelő megnyitása",
+      "refresh": "Állapot frissítése most",
+      "rss": "RSS feed megnyitása",
+      "slaCsv": "Aktuális havi SLA letöltése (CSV)"
+    }
+  },
+  "subscribe": {
+    "title": "Feliratkozás & Beágyazás",
+    "rssTitle": "RSS csatorna",
+    "rssHint": "Iratkozz fel bármely RSS olvasóban az incidensek és karbantartások követéséhez.",
+    "webhookTitle": "Webhook értesítések",
+    "webhookHint": "JSON POST értesítés küldése incidens nyitásakor, frissítésekor vagy karbantartáskor.",
+    "webhookPlaceholder": "https://pelda.hu/webhooks/status",
+    "webhookSubmit": "Feliratkozás",
+    "webhookSuccess": "Webhook sikeresen felvéve.",
+    "webhookError": "Adj meg egy érvényes publikus HTTPS URL-t.",
+    "badgeTitle": "Globális státusz badge",
+    "widgetTitle": "Beágyazható státusz widget",
+    "widgetHint": "Illeszd be ezt a kódot bármely oldal láblécébe az élő állapot megjelenítéséhez."
+  },
+  "templates": {
+    "label": "Gyors sablonok",
+    "cloudflare530": {
+      "label": "Cloudflare 530",
+      "title": "Origin nem elérhető (HTTP 530)",
+      "message": "Az edge szolgáltató HTTP 530 hibát ad vissza az origin szerver elérésekor. Vizsgáljuk a tunnel és origin kapcsolatot."
+    },
+    "highLatency": {
+      "label": "Magas válaszidő",
+      "title": "Megnövekedett válaszidők",
+      "message": "A megszokottnál lassabb válaszidőket tapasztalunk. A fő funkciók elérhetőek, vizsgáljuk a terhelést."
+    },
+    "dbMaintenance": {
+      "label": "DB hiba / karbantartás",
+      "title": "Adatbázis kapcsolati hiba",
+      "message": "Időszakos adatbázis-kapcsolati hiba lassulást okoz. A helyreállítás folyamatban van."
+    },
+    "sslRenewal": {
+      "label": "SSL megújítás",
+      "title": "TLS tanúsítvány megújítása",
+      "message": "TLS tanúsítványt cserélünk. A propagáció során rövid kapcsolatmegszakadás előfordulhat."
+    }
+  },
+  "monitors": {
+    "title": "Szolgáltatások & monitorok",
+    "addTitle": "Új szolgáltatás felvétele",
+    "id": "Azonosító (slug)",
+    "name": "Név",
+    "url": "URL",
+    "description": "Megjelenített cím",
+    "icon": "Ikon",
+    "group": "Csoport",
+    "slowThreshold": "Lassú küszöb (ms)",
+    "failuresThreshold": "Hibák incidens előtt",
+    "create": "Monitor hozzáadása",
+    "created": "Monitor hozzáadva.",
+    "updated": "Monitor frissítve.",
+    "deleted": "Monitor törölve.",
+    "confirmDelete": "Törli ezt a monitort? A korábbi naplók megmaradnak.",
+    "pause": "Szüneteltetés",
+    "resume": "Folytatás",
+    "pausedBadge": "Szüneteltetve",
+    "edit": "Monitor szerkesztése",
+    "uploadIcon": "Feltöltés",
+    "uploadSuccess": "Ikon feltöltve Imgurra.",
+    "uploadError": "Sikertelen feltöltés. Ellenőrizd a NUXT_IMGUR_CLIENT_ID-t és a fájlméretet (< 2 MB).",
+    "unsavedTitle": "Nem mentett módosítások",
+    "unsavedMessage": "Nem mentett módosításaid vannak. Biztosan elveted őket?",
+    "discard": "Elvetés",
+    "keepEditing": "Szerkesztés folytatása"
   }
 }

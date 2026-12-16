@@ -1,4 +1,5 @@
 import { MONITORS } from '~~/server/utils/monitors';
+import { dispatchWebhookEvent } from '~~/server/utils/webhooks';
 
 import type { Incident, Maintenance } from '~~/app/features/status/types/status.types';
 
@@ -58,66 +59,88 @@ async function sendEmbed(embed: DiscordEmbed): Promise<void> {
   }
 }
 
-export function notifyIncidentOpened(incident: Incident): Promise<void> {
+export async function notifyIncidentOpened(incident: Incident): Promise<void> {
   const firstUpdate = incident.updates[0];
-  return sendEmbed({
-    title: incident.title,
-    description: firstUpdate?.message ?? '',
-    color: incident.severity === 'outage' ? COLOR_OUTAGE : COLOR_DEGRADED,
-    url: serviceUrl(incident.serviceId),
-    timestamp: incident.startedAt,
-    fields: [
-      { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
-      {
-        name: 'Severity',
-        value: incident.severity === 'outage' ? 'Outage' : 'Degraded',
-        inline: true
-      },
-      { name: 'Source', value: incident.automatic ? 'Automatic' : 'Manual', inline: true }
-    ],
-    footer: { text: 'ranzak.dev status' }
-  });
+  await Promise.allSettled([
+    sendEmbed({
+      title: incident.title,
+      description: firstUpdate?.message ?? '',
+      color: incident.severity === 'outage' ? COLOR_OUTAGE : COLOR_DEGRADED,
+      url: serviceUrl(incident.serviceId),
+      timestamp: incident.startedAt,
+      fields: [
+        { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
+        {
+          name: 'Severity',
+          value: incident.severity === 'outage' ? 'Outage' : 'Degraded',
+          inline: true
+        },
+        { name: 'Source', value: incident.automatic ? 'Automatic' : 'Manual', inline: true }
+      ],
+      footer: { text: 'ranzak.dev status' }
+    }),
+    dispatchWebhookEvent({
+      event: 'incident.opened',
+      timestamp: incident.startedAt,
+      data: incident
+    })
+  ]);
 }
 
-export function notifyIncidentUpdate(
+export async function notifyIncidentUpdate(
   incident: Incident,
   message: string,
   phase: string
 ): Promise<void> {
   const isResolved = phase === 'resolved';
-  return sendEmbed({
-    title: isResolved ? `Resolved: ${incident.title}` : `Update: ${incident.title}`,
-    description: message,
-    color: isResolved
-      ? COLOR_RESOLVED
-      : incident.severity === 'outage'
-        ? COLOR_OUTAGE
-        : COLOR_DEGRADED,
-    url: serviceUrl(incident.serviceId),
-    timestamp: new Date().toISOString(),
-    fields: [
-      { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
-      { name: 'Phase', value: PHASE_LABELS[phase] ?? phase, inline: true }
-    ],
-    footer: { text: 'ranzak.dev status' }
-  });
+  const now = new Date().toISOString();
+  await Promise.allSettled([
+    sendEmbed({
+      title: isResolved ? `Resolved: ${incident.title}` : `Update: ${incident.title}`,
+      description: message,
+      color: isResolved
+        ? COLOR_RESOLVED
+        : incident.severity === 'outage'
+          ? COLOR_OUTAGE
+          : COLOR_DEGRADED,
+      url: serviceUrl(incident.serviceId),
+      timestamp: now,
+      fields: [
+        { name: 'Service', value: serviceLabel(incident.serviceId), inline: true },
+        { name: 'Phase', value: PHASE_LABELS[phase] ?? phase, inline: true }
+      ],
+      footer: { text: 'ranzak.dev status' }
+    }),
+    dispatchWebhookEvent({
+      event: 'incident.updated',
+      timestamp: now,
+      data: { incident, phase, message }
+    })
+  ]);
 }
 
-export function notifyMaintenanceScheduled(maintenance: Maintenance): Promise<void> {
+export async function notifyMaintenanceScheduled(maintenance: Maintenance): Promise<void> {
   const startUnix = Math.floor(new Date(maintenance.startedAt).getTime() / 1000);
   const endUnix = Math.floor(new Date(maintenance.endsAt).getTime() / 1000);
-  return sendEmbed({
-    title: `Scheduled maintenance: ${maintenance.title}`,
-    description: maintenance.message,
-    color: COLOR_MAINTENANCE,
-    url: serviceUrl(maintenance.serviceId),
-    timestamp: maintenance.createdAt,
-    fields: [
-      { name: 'Service', value: serviceLabel(maintenance.serviceId), inline: true },
-      { name: 'Window', value: `<t:${startUnix}:f> – <t:${endUnix}:t>`, inline: false }
-    ],
-    footer: { text: 'ranzak.dev status' }
-  });
+  await Promise.allSettled([
+    sendEmbed({
+      title: `Scheduled maintenance: ${maintenance.title}`,
+      description: maintenance.message,
+      color: COLOR_MAINTENANCE,
+      url: serviceUrl(maintenance.serviceId),
+      timestamp: maintenance.createdAt,
+      fields: [
+        { name: 'Service', value: serviceLabel(maintenance.serviceId), inline: true },
+        { name: 'Window', value: `<t:${startUnix}:f> – <t:${endUnix}:t>`, inline: false }
+      ],
+      footer: { text: 'ranzak.dev status' }
+    }),
+    dispatchWebhookEvent({
+      event: 'maintenance.scheduled',
+      timestamp: maintenance.createdAt,
+      data: maintenance
+    })
+  ]);
 }
 
 export function notifySslExpiring(

@@ -2,11 +2,14 @@ import type {
   AddIncidentUpdateInput,
   CreateIncidentInput,
   CreateMaintenanceInput,
+  CreateMonitorInput,
   EditIncidentUpdateInput,
   Incident,
   Maintenance,
+  MonitorConfig,
   UpdateIncidentInput,
-  UpdateMaintenanceInput
+  UpdateMaintenanceInput,
+  UpdateMonitorInput
 } from '../types/status.types';
 
 const TOKEN_STORAGE_KEY = 'status-admin-token';
@@ -113,6 +116,41 @@ export function useStatusAdmin() {
     await $fetch('/api/admin/discord-test', { method: 'POST', headers: headers() });
   }
 
+  function fetchMonitors(): Promise<MonitorConfig[]> {
+    return $fetch<MonitorConfig[]>('/api/admin/monitors', { headers: headers() });
+  }
+
+  function createMonitor(input: CreateMonitorInput): Promise<MonitorConfig> {
+    return $fetch<MonitorConfig>('/api/admin/monitors', {
+      method: 'POST',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  function updateMonitor(id: string, input: UpdateMonitorInput): Promise<MonitorConfig> {
+    return $fetch<MonitorConfig>(`/api/admin/monitors/${id}`, {
+      method: 'PATCH',
+      headers: headers(),
+      body: input
+    });
+  }
+
+  async function removeMonitor(id: string): Promise<void> {
+    await $fetch(`/api/admin/monitors/${id}`, { method: 'DELETE', headers: headers() });
+  }
+
+  async function uploadIcon(file: File): Promise<string> {
+    const formData = new FormData();
+    formData.append('file', file);
+    const response = await $fetch<{ url: string }>('/api/admin/upload-icon', {
+      method: 'POST',
+      headers: headers(),
+      body: formData
+    });
+    return response.url;
+  }
+
   return {
     isUnlocked,
     unlock,
@@ -127,6 +165,11 @@ export function useStatusAdmin() {
     updateMaintenance,
     removeMaintenance,
     runCheckNow,
-    sendDiscordTest
+    sendDiscordTest,
+    fetchMonitors,
+    createMonitor,
+    updateMonitor,
+    removeMonitor,
+    uploadIcon
   };
 }

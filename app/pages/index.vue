@@ -233,6 +233,8 @@ function clearFilters(): void {
       :past="pastIncidents"
       :services="services"
       :loading="isLoading" />
+
+    <StatusSlaExport v-if="!isLoading" />
   </div>
 </template>
 

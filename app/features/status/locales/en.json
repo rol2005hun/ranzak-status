@@ -78,6 +78,10 @@
   },
   "footer": {
     "refreshing": "Updates automatically every 60 seconds",
+    "nextCheck": "Next check in {seconds}s",
+    "refreshNow": "Refresh",
+    "rss": "RSS",
+    "subscribe": "Subscribe & Embed",
     "generated": "Last update {time}"
   },
   "admin": {
@@ -204,5 +208,94 @@
     "name": "Name (A–Z)",
     "uptime": "Uptime",
     "latency": "Response time"
+  },
+  "sla": {
+    "title": "Monthly SLA report",
+    "subtitle": "Download uptime, downtime, and incident summary as JSON or CSV.",
+    "monthLabel": "Report month",
+    "exportJson": "Export JSON",
+    "exportCsv": "Export CSV"
+  },
+  "palette": {
+    "trigger": "Search…",
+    "placeholder": "Jump to a service, action, or theme…",
+    "empty": "No matching commands.",
+    "groups": {
+      "services": "Services",
+      "actions": "Actions",
+      "themes": "Themes"
+    },
+    "actions": {
+      "home": "Go to status overview",
+      "admin": "Open incident manager",
+      "refresh": "Refresh status now",
+      "rss": "Open RSS feed",
+      "slaCsv": "Download current month SLA (CSV)"
+    }
+  },
+  "subscribe": {
+    "title": "Subscribe & Embed",
+    "rssTitle": "RSS feed",
+    "rssHint": "Subscribe in any RSS reader for real-time incident and maintenance updates.",
+    "webhookTitle": "Webhook notifications",
+    "webhookHint": "Receive JSON POST payloads when incidents open, update, or maintenance is scheduled.",
+    "webhookPlaceholder": "https://example.com/webhooks/status",
+    "webhookSubmit": "Subscribe",
+    "webhookSuccess": "Webhook subscribed.",
+    "webhookError": "Enter a valid public HTTPS URL.",
+    "badgeTitle": "Global status badge",
+    "widgetTitle": "Embeddable status widget",
+    "widgetHint": "Add this snippet to any site footer to show live overall status."
+  },
+  "templates": {
+    "label": "Quick templates",
+    "cloudflare530": {
+      "label": "Cloudflare 530",
+      "title": "Origin unreachable (HTTP 530)",
+      "message": "Our edge provider is returning HTTP 530 errors while reaching the origin server. We are investigating the tunnel/origin connection."
+    },
+    "highLatency": {
+      "label": "High latency",
+      "title": "Elevated response times",
+      "message": "We are observing slower than normal response times. Core functionality remains available while we investigate."
+    },
+    "dbMaintenance": {
+      "label": "DB maintenance",
+      "title": "Database connection issue",
+      "message": "Intermittent database connectivity is causing degraded performance. Failover and recovery are underway."
+    },
+    "sslRenewal": {
+      "label": "SSL renewal",
+      "title": "TLS certificate renewal",
+      "message": "We are rotating TLS certificates. Brief connection resets may occur during propagation."
+    }
+  },
+  "monitors": {
+    "title": "Services & monitors",
+    "addTitle": "Add service monitor",
+    "id": "ID (slug)",
+    "name": "Name",
+    "url": "URL",
+    "description": "Display host",
+    "icon": "Icon",
+    "group": "Group",
+    "slowThreshold": "Slow threshold (ms)",
+    "failuresThreshold": "Failures before incident",
+    "create": "Add monitor",
+    "created": "Monitor added.",
+    "updated": "Monitor updated.",
+    "deleted": "Monitor deleted.",
+    "confirmDelete": "Delete this monitor? Historical records will remain stored.",
+    "pause": "Pause",
+    "resume": "Resume",
+    "pausedBadge": "Paused",
+    "edit": "Edit monitor",
+    "uploadIcon": "Upload",
+    "uploadSuccess": "Icon uploaded to Imgur.",
+    "uploadError": "Icon upload failed. Check NUXT_IMGUR_CLIENT_ID and image size (< 2 MB).",
+    "unsavedTitle": "Unsaved changes",
+    "unsavedMessage": "You have unsaved changes. Are you sure you want to discard them?",
+    "discard": "Discard changes",
+    "keepEditing": "Keep editing"
   }
 }

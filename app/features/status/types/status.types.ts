@@ -15,6 +15,9 @@ export interface MonitorConfig {
   description: string;
   icon: string;
   group: ServiceGroup;
+  paused?: boolean;
+  slowThresholdMs?: number;
+  failuresBeforeIncident?: number;
 }
 
 export interface CheckResult {
@@ -97,6 +100,9 @@ export interface ServiceSummary {
   lastCheckedAt: string | null;
   latencySeries: number[];
   days: DayBar[];
+  paused?: boolean;
+  slowThresholdMs?: number;
+  failuresBeforeIncident?: number;
 }
 
 export interface StatusSummaryStats {
@@ -176,4 +182,66 @@ export interface ServiceDetailPayload {
   ssl: SslInfo | null;
   incidents: Incident[];
   maintenances: Maintenance[];
+}
+
+export type SlaExportFormat = 'json' | 'csv';
+
+export interface SlaServiceReport {
+  id: string;
+  name: string;
+  group: ServiceGroup;
+  url: string;
+  uptimePercent: number | null;
+  totalChecks: number;
+  upChecks: number;
+  slowChecks: number;
+  downChecks: number;
+  downtimeMinutes: number;
+  incidentCount: number;
+  outageIncidents: number;
+  degradedIncidents: number;
+  mttrMinutes: number | null;
+  maintenanceCount: number;
+}
+
+export interface SlaMonthlyReport {
+  month: string;
+  generatedAt: string;
+  overallUptimePercent: number | null;
+  totalIncidents: number;
+  totalMaintenances: number;
+  services: SlaServiceReport[];
+  incidents: Incident[];
+  maintenances: Maintenance[];
+}
+
+export type CommandPaletteGroup = 'services' | 'actions' | 'themes';
+
+export interface CommandPaletteItem {
+  id: string;
+  group: CommandPaletteGroup;
+  label: string;
+  hint?: string;
+  icon: string;
+  keywords?: string;
+  action: () => void | Promise<void>;
+}
+
+export interface CreateMonitorInput {
+  id: string;
+  name: string;
+  url: string;
+  description: string;
+  icon: string;
+  group: ServiceGroup;
+  paused?: boolean;
+  slowThresholdMs?: number;
+  failuresBeforeIncident?: number;
+}
+
+export type UpdateMonitorInput = Partial<Omit<CreateMonitorInput, 'id'>>;
+
+export interface IncidentTemplate {
+  key: string;
+  severity: IncidentSeverity;
 }

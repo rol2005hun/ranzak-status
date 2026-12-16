@@ -32,7 +32,7 @@ const baseService: ServiceSummary = {
   name: 'Kube',
   url: 'https://kube.ranzak.dev',
   description: 'kube.ranzak.dev',
-  icon: '/ranzaKube.ico',
+  icon: 'https://i.imgur.com/kube.png',
   group: 'core',
   status: 'operational',
   latencyMs: 120,
@@ -96,7 +96,9 @@ describe('StatusServiceCard', () => {
     const wrapper = await mountSuspended(StatusServiceCard, {
       props: { service: baseService }
     });
-    expect(wrapper.find('img.service__logo').attributes('src')).toBe('/ranzaKube.ico');
+    expect(wrapper.find('img.service__logo').attributes('src')).toBe(
+      'https://i.imgur.com/kube.png'
+    );
     expect(wrapper.find('a.service__name-link').attributes('href')).toBe('/service/kube');
     expect(wrapper.find('.service__error').exists()).toBe(false);
   });

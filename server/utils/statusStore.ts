@@ -24,9 +24,11 @@ import type {
 const RECORD_PREFIX = 'record:';
 const INCIDENTS_KEY = 'incidents';
 const MAINTENANCES_KEY = 'maintenances';
+const MONITORS_KEY = 'monitors';
 const RECORDS_COLLECTION = 'status_records';
 const INCIDENTS_COLLECTION = 'status_incidents';
 const MAINTENANCES_COLLECTION = 'status_maintenances';
+const MONITORS_COLLECTION = 'status_monitors';
 
 function storage() {
   return useStorage('status');
@@ -131,6 +133,41 @@ export async function writeMaintenances(maintenances: Maintenance[]): Promise<vo
   invalidateStatusCache();
 }
 
+export async function readMonitors(): Promise<MonitorConfig[]> {
+  const db = await getMongoDb();
+  if (db) {
+    const doc = await db
+      .collection<{ _id: string; items: MonitorConfig[] }>(MONITORS_COLLECTION)
+      .findOne({ _id: 'all' });
+    if (doc?.items && doc.items.length > 0) {
+      return doc.items;
+    }
+    const seed = [...MONITORS];
+    await writeMonitors(seed);
+    return seed;
+  }
+  const stored = await storage().getItem<MonitorConfig[]>(MONITORS_KEY);
+  if (stored && stored.length > 0) {
+    return stored;
+  }
+  const seed = [...MONITORS];
+  await writeMonitors(seed);
+  return seed;
+}
+
+export async function writeMonitors(monitors: MonitorConfig[]): Promise<void> {
+  const db = await getMongoDb();
+  if (db) {
+    await db
+      .collection<{ _id: string; items: MonitorConfig[] }>(MONITORS_COLLECTION)
+      .updateOne({ _id: 'all' }, { $set: { items: monitors } }, { upsert: true });
+    invalidateStatusCache();
+    return;
+  }
+  await storage().setItem(MONITORS_KEY, monitors);
+  invalidateStatusCache();
+}
+
 function dayKey(iso: string): string {
   return iso.slice(0, 10);
 }
@@ -165,9 +202,10 @@ export async function probe(monitor: MonitorConfig): Promise<CheckResult> {
         error: `HTTP ${response.status}`
       };
     }
+    const slowThreshold = monitor.slowThresholdMs ?? SLOW_THRESHOLD_MS;
     return {
       timestamp,
-      state: latencyMs > SLOW_THRESHOLD_MS ? 'slow' : 'up',
+      state: latencyMs > slowThreshold ? 'slow' : 'up',
       statusCode: response.status,
       latencyMs,
       error: null
@@ -194,8 +232,9 @@ function reconcileIncident(
       incident.serviceId === monitor.id && incident.automatic && incident.resolvedAt === null
   );
 
+  const failuresRequired = monitor.failuresBeforeIncident ?? FAILURES_BEFORE_INCIDENT;
   if (result.state === 'down') {
-    if (!open && record.consecutiveFailures >= FAILURES_BEFORE_INCIDENT) {
+    if (!open && record.consecutiveFailures >= failuresRequired) {
       const startedAt = record.firstFailureAt ?? result.timestamp;
       const incident: Incident = {
         id: randomUUID(),
@@ -236,8 +275,9 @@ function reconcileIncident(
 }
 
 export async function runAllChecks(): Promise<void> {
+  const monitors = (await readMonitors()).filter((monitor) => !monitor.paused);
   const results = await Promise.all(
-    MONITORS.map(async (monitor) => ({ monitor, result: await probe(monitor) }))
+    monitors.map(async (monitor) => ({ monitor, result: await probe(monitor) }))
   );
   const incidents = await readIncidents();
   const notifications: Array<() => Promise<void>> = [];

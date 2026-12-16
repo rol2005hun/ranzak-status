@@ -3,6 +3,7 @@ import type {
   Incident,
   IncidentPhase,
   IncidentSeverity,
+  IncidentTemplate,
   IncidentUpdate,
   Maintenance,
   ServiceSummary
@@ -113,6 +114,19 @@ watch(
   },
   { immediate: true }
 );
+
+const INCIDENT_TEMPLATES: IncidentTemplate[] = [
+  { key: 'cloudflare530', severity: 'outage' },
+  { key: 'highLatency', severity: 'degraded' },
+  { key: 'dbMaintenance', severity: 'degraded' },
+  { key: 'sslRenewal', severity: 'degraded' }
+];
+
+function applyIncidentTemplate(template: IncidentTemplate): void {
+  draft.severity = template.severity;
+  draft.title = t(`status.templates.${template.key}.title`);
+  draft.message = t(`status.templates.${template.key}.message`);
+}
 
 function updateDraftFor(id: string): { phase: IncidentPhase; message: string } {
   return (updateDrafts[id] ??= { phase: 'monitoring', message: '' });
@@ -333,11 +347,14 @@ async function triggerDiscordTest(): Promise<void> {
   <div class="admin">
     <ClientOnly>
       <template #fallback>
-        <div class="admin__card admin__loading" aria-busy="true">
+        <div class="admin__card admin__lock" aria-busy="true">
           <AppSkeleton variant="circle" width="3rem" height="3rem" />
-          <AppSkeleton variant="text" width="16rem" height="1rem" />
-          <AppSkeleton width="100%" height="2.5rem" radius="md" />
-          <AppSkeleton width="8rem" height="2.25rem" radius="md" />
+          <AppSkeleton variant="text" width="min(19rem, 80%)" height="1rem" />
+          <div class="admin__lock-sk-field">
+            <AppSkeleton variant="text" width="5.5rem" height="0.8rem" />
+            <AppSkeleton width="100%" height="2.5rem" radius="md" />
+          </div>
+          <AppSkeleton width="6.5rem" height="2.5rem" radius="md" />
         </div>
       </template>
 
@@ -380,8 +397,29 @@ async function triggerDiscordTest(): Promise<void> {
           </AppButton>
         </div>
 
+        <StatusSlaExport compact />
+
+        <StatusMonitorManager
+          :services="props.services"
+          :loading="props.loading"
+          @changed="emit('changed')"
+          @confirm="askConfirm" />
+
         <form class="admin__card" @submit.prevent="submitIncident">
           <h2 class="admin__heading">{{ $t('status.admin.newIncident') }}</h2>
+          <div class="admin__templates">
+            <span class="admin__label">{{ $t('status.templates.label') }}</span>
+            <div class="admin__template-list">
+              <button
+                v-for="tpl in INCIDENT_TEMPLATES"
+                :key="tpl.key"
+                type="button"
+                class="admin__template-btn"
+                @click="applyIncidentTemplate(tpl)">
+                {{ $t(`status.templates.${tpl.key}.label`) }}
+              </button>
+            </div>
+          </div>
           <div class="admin__row">
             <div class="admin__field">
               <label class="admin__label" for="incident-service">
@@ -606,9 +644,20 @@ async function triggerDiscordTest(): Promise<void> {
 
         <template v-if="props.loading">
           <article v-for="n in 2" :key="n" class="admin__card" aria-hidden="true">
-            <AppSkeleton variant="text" width="45%" height="1.125rem" />
-            <AppSkeleton variant="text" width="35%" height="0.8rem" />
-            <AppSkeleton variant="text" :lines="2" width="90%" height="0.85rem" />
+            <div class="admin__incident-head">
+              <div class="admin__title-block">
+                <div class="admin__title-row">
+                  <AppSkeleton variant="text" width="13rem" height="1.125rem" />
+                  <AppSkeleton variant="pill" width="4rem" height="1.125rem" />
+                </div>
+                <AppSkeleton variant="text" width="9rem" height="0.8rem" />
+              </div>
+              <AppSkeleton width="4.5rem" height="2rem" radius="md" />
+            </div>
+            <div class="admin__sk-timeline">
+              <AppSkeleton variant="text" width="5rem" height="0.75rem" />
+              <AppSkeleton variant="text" :lines="2" width="88%" height="0.85rem" />
+            </div>
           </article>
         </template>
 
@@ -1148,6 +1197,52 @@ async function triggerDiscordTest(): Promise<void> {
     font-size: var(--text-sm);
     line-height: var(--leading-relaxed);
     color: var(--color-text-secondary);
+  }
+
+  &__lock-sk-field {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-1);
+    width: 100%;
+  }
+
+  &__sk-timeline {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    padding-top: var(--space-2);
+    border-top: 1px solid var(--color-border);
+  }
+
+  &__templates {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+  }
+
+  &__template-list {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--space-2);
+  }
+
+  &__template-btn {
+    padding: 0.25rem var(--space-3);
+    font-size: var(--text-xs);
+    font-weight: var(--font-weight-medium);
+    color: var(--color-text-secondary);
+    cursor: pointer;
+    background: var(--color-surface-hover);
+    border: 1px solid var(--color-border);
+    border-radius: var(--radius-full);
+    transition:
+      color var(--transition-fast),
+      border-color var(--transition-fast);
+
+    &:hover {
+      color: var(--color-text-primary);
+      border-color: var(--color-text-secondary);
+    }
   }
 
   &__empty {

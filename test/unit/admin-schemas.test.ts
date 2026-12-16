@@ -4,9 +4,11 @@ import {
   addUpdateSchema,
   createIncidentSchema,
   createMaintenanceSchema,
+  createMonitorSchema,
   editUpdateSchema,
   updateIncidentSchema,
-  updateMaintenanceSchema
+  updateMaintenanceSchema,
+  updateMonitorSchema
 } from '../../server/utils/adminSchemas';
 import { MONITORS } from '../../server/utils/monitors';
 
@@ -35,7 +37,7 @@ describe('adminSchemas', () => {
     expect(valid.success).toBe(true);
 
     const invalidService = createIncidentSchema.safeParse({
-      serviceId: 'non-existent',
+      serviceId: 'INVALID ID!',
       title: 'Service outage',
       severity: 'outage',
       message: 'We are investigating the issue.'
@@ -87,5 +89,33 @@ describe('adminSchemas', () => {
     };
     expect(createMaintenanceSchema.safeParse(reversed).success).toBe(false);
     expect(updateMaintenanceSchema.safeParse(reversed).success).toBe(false);
+  });
+
+  it('validates createMonitorSchema and updateMonitorSchema', () => {
+    const validMonitor = {
+      id: 'new-service',
+      name: 'New Service',
+      url: 'https://new.ranzak.dev',
+      description: 'new.ranzak.dev',
+      icon: 'https://i.imgur.com/example.png',
+      group: 'apps',
+      slowThresholdMs: 1500,
+      failuresBeforeIncident: 2
+    };
+    expect(createMonitorSchema.safeParse(validMonitor).success).toBe(true);
+    expect(createMonitorSchema.safeParse({ ...validMonitor, icon: 'ph:stack' }).success).toBe(true);
+    expect(createMonitorSchema.safeParse({ ...validMonitor, icon: '/local.png' }).success).toBe(
+      false
+    );
+    expect(createMonitorSchema.safeParse({ ...validMonitor, icon: 'invalid-icon' }).success).toBe(
+      false
+    );
+    expect(createMonitorSchema.safeParse({ ...validMonitor, id: 'Bad Id!' }).success).toBe(false);
+    expect(
+      createMonitorSchema.safeParse({ ...validMonitor, url: 'ftp://bad.example.com' }).success
+    ).toBe(false);
+    expect(updateMonitorSchema.safeParse({ paused: true, slowThresholdMs: 3000 }).success).toBe(
+      true
+    );
   });
 });

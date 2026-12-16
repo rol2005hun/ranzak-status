@@ -16,6 +16,10 @@ const maintenanceState = computed<'inProgress' | 'scheduled' | null>(() => {
   return now.value >= new Date(props.maintenance.startedAt).getTime() ? 'inProgress' : 'scheduled';
 });
 
+function isImageIcon(icon: string): boolean {
+  return icon.startsWith('https://') || icon.startsWith('http://');
+}
+
 function ms(value: number | null): string {
   return value === null ? t('status.service.noLatency') : t('status.service.latency', { value });
 }
@@ -46,14 +50,17 @@ const metrics = computed(() => [
     <header class="service__head">
       <span
         class="service__icon"
-        :class="{ 'service__icon--image': props.service.icon.startsWith('/') }"
+        :class="{ 'service__icon--image': isImageIcon(props.service.icon) }"
         aria-hidden="true">
         <img
-          v-if="props.service.icon.startsWith('/')"
+          v-if="isImageIcon(props.service.icon)"
           :src="props.service.icon"
           :alt="props.service.name"
           class="service__logo" />
-        <AppIcon v-else :name="props.service.icon" size="1.05rem" />
+        <AppIcon
+          v-else
+          :name="props.service.icon.startsWith('/') ? 'ph:cube' : props.service.icon"
+          size="1.05rem" />
       </span>
       <div class="service__identity">
         <div class="service__top-line">

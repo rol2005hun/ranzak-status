@@ -47,7 +47,8 @@ export default defineNuxtConfig({
     adminToken: '',
     mongodbUri: '',
     cronSecret: '',
-    discordWebhookUrl: ''
+    discordWebhookUrl: '',
+    imgurClientId: ''
   },
 
   nitro: {
@@ -135,7 +136,14 @@ export default defineNuxtConfig({
         'ph:copy',
         'ph:check',
         'ph:arrows-clockwise',
-        'ph:bell-ringing'
+        'ph:bell-ringing',
+        'ph:download-simple',
+        'ph:rss',
+        'ph:bell',
+        'ph:code',
+        'ph:command',
+        'ph:plus',
+        'ph:upload-simple'
       ]
     }
   },

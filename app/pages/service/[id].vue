@@ -35,12 +35,8 @@ const service = computed(
     statusStore.services.find((item) => item.id === serviceId.value) ??
     null
 );
-const isDetailLoading = computed(
-  () => !detail.value && !error.value && status.value !== 'error'
-);
-const isServiceLoading = computed(
-  () => !service.value && !error.value && status.value !== 'error'
-);
+const isDetailLoading = computed(() => !detail.value && !error.value && status.value !== 'error');
+const isServiceLoading = computed(() => !service.value && !error.value && status.value !== 'error');
 
 const activeIncidents = computed(
   () => detail.value?.incidents.filter((item) => item.resolvedAt === null) ?? []
@@ -75,6 +71,10 @@ async function copyBadge(): Promise<void> {
   }
 }
 
+function isImageIcon(icon: string): boolean {
+  return icon.startsWith('https://') || icon.startsWith('http://');
+}
+
 function ms(value: number | null | undefined): string {
   return value === null || value === undefined
     ? t('status.service.noLatency')
@@ -102,14 +102,17 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
           <span
             v-if="service"
             class="detail__icon"
-            :class="{ 'detail__icon--image': service.icon.startsWith('/') }"
+            :class="{ 'detail__icon--image': isImageIcon(service.icon) }"
             aria-hidden="true">
             <img
-              v-if="service.icon.startsWith('/')"
+              v-if="isImageIcon(service.icon)"
               :src="service.icon"
               :alt="service.name"
               class="detail__logo" />
-            <AppIcon v-else :name="service.icon" size="1.5rem" />
+            <AppIcon
+              v-else
+              :name="service.icon.startsWith('/') ? 'ph:cube' : service.icon"
+              size="1.5rem" />
           </span>
         </AppSkeleton>
         <div class="detail__identity-copy">
@@ -131,17 +134,14 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
         </div>
       </div>
 
-      <AppSkeleton
-        :value="service"
-        variant="pill"
-        width="6.75rem"
-        height="1.875rem"
-        class="detail__pill-sk">
-        <span v-if="service" class="detail__pill">
-          <span class="detail__dot" aria-hidden="true" />
-          {{ $t(`status.state.${service.status}`) }}
-        </span>
-      </AppSkeleton>
+      <div class="detail__pill-wrap">
+        <AppSkeleton :value="service" variant="pill" width="6.75rem" height="1.875rem">
+          <span v-if="service" class="detail__pill">
+            <span class="detail__dot" aria-hidden="true" />
+            {{ $t(`status.state.${service.status}`) }}
+          </span>
+        </AppSkeleton>
+      </div>
     </header>
 
     <p v-if="service?.lastError && service.status !== 'operational'" class="detail__error">
@@ -379,7 +379,7 @@ useHead({ title: computed(() => service.value?.name ?? t('status.pageTitle')) })
     flex-shrink: 0;
   }
 
-  &__pill-sk {
+  &__pill-wrap {
     justify-self: end;
   }
 
