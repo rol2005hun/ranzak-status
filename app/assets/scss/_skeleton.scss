@@ -1,0 +1,55 @@
+@keyframes app-skeleton-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.app-skeleton-shimmer {
+  background: linear-gradient(
+    90deg,
+    color-mix(in srgb, var(--color-text-primary) 7%, var(--color-surface)) 0%,
+    color-mix(in srgb, var(--color-text-primary) 16%, var(--color-surface)) 50%,
+    color-mix(in srgb, var(--color-text-primary) 7%, var(--color-surface)) 100%
+  );
+  background-size: 200% 100%;
+  animation: app-skeleton-shimmer 1.5s ease-in-out infinite;
+}
+
+.app-skeleton-mask {
+  position: relative;
+  overflow: hidden;
+  color: transparent !important;
+  pointer-events: none;
+  user-select: none;
+  border-color: transparent !important;
+
+  > * {
+    visibility: hidden;
+  }
+
+  &::after {
+    position: absolute;
+    inset: 0;
+    content: '';
+    background: linear-gradient(
+      90deg,
+      color-mix(in srgb, var(--color-text-primary) 7%, var(--color-surface)) 0%,
+      color-mix(in srgb, var(--color-text-primary) 16%, var(--color-surface)) 50%,
+      color-mix(in srgb, var(--color-text-primary) 7%, var(--color-surface)) 100%
+    );
+    background-size: 200% 100%;
+    border-radius: inherit;
+    animation: app-skeleton-shimmer 1.5s ease-in-out infinite;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .app-skeleton-shimmer,
+  .app-skeleton-mask::after {
+    animation: none;
+  }
+}
